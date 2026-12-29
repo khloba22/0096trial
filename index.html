@@ -1,0 +1,2312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cambridge Primary Checkpoint Mathematics (0096) — Paper 1 &amp; Paper 2</title>
+  <script>
+    // Configure Tailwind class-based dark mode before loading CDN script
+    window.tailwind = window.tailwind || {};
+    window.tailwind.config = { darkMode: 'class' };
+  </script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* Base typography and light/dark adaptation */
+    :root {
+      color-scheme: light dark;
+    }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    /* Stylus canvas touch-action control for palm rejection */
+    .stylus-canvas {
+      touch-action: none;
+      display: block;
+      width: 100%;
+      height: 180px;
+      cursor: crosshair;
+    }
+    /* Sub-question vertical spacing so (a)/(b)/(c)/(d) never overlap */
+    .subq-row {
+      display: block;
+      margin-top: 0.45rem;
+    }
+    .subq-row-first {
+      display: block;
+      margin-top: 0.25rem;
+    }
+    .subq-label {
+      font-weight: 600;
+      margin-right: 0.35rem;
+    }
+    /* Print / PDF export styles */
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background: #ffffff !important;
+        color: #111827 !important;
+      }
+      .print-card {
+        break-inside: avoid;
+        border: 1px solid #d1d5db !important;
+        box-shadow: none !important;
+        background: #ffffff !important;
+      }
+      .print-page-break {
+        page-break-before: always;
+      }
+      input, textarea {
+        border-color: #6b7280 !important;
+        background: transparent !important;
+        color: #111827 !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors">
+  <!-- Top navigation and controls bar -->
+  <header class="sticky top-0 z-30 border-b border-slate-200/80 dark:border-slate-800 bg-white/90 dark:bg-slate-900/90 backdrop-blur no-print">
+    <div class="mx-auto max-w-6xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="inline-flex items-center rounded-lg bg-indigo-600 px-2.5 py-0.5 text-xs font-semibold text-white">0096</span>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight">Cambridge Primary Checkpoint · Mathematics</h1>
+        </div>
+        <p class="text-xs text-slate-500 dark:text-slate-400">Stage 6 · Two papers (45 min each) · Max 40 marks per paper</p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button
+          id="btn-theme-mode"
+          type="button"
+          aria-pressed="false"
+          class="rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-2 text-xs sm:text-sm font-medium hover:bg-slate-50 dark:hover:bg-slate-700 transition"
+        >
+          Theme: Light
+        </button>
+        <button
+          id="btn-toggle-calc"
+          type="button"
+          aria-expanded="false"
+          class="hidden rounded-xl border border-emerald-300 dark:border-emerald-700 bg-emerald-50 dark:bg-emerald-950/60 px-3.5 py-2 text-xs sm:text-sm font-semibold text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 transition"
+        >
+          Calculator
+        </button>
+        <button
+          id="btn-teacher-mode"
+          type="button"
+          class="rounded-xl border border-indigo-300 dark:border-indigo-700 bg-indigo-50 dark:bg-indigo-950/60 px-3.5 py-2 text-xs sm:text-sm font-semibold text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 transition"
+        >
+          Teacher Mode: Locked
+        </button>
+        <button
+          id="btn-print"
+          type="button"
+          class="rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-2 text-xs sm:text-sm font-medium hover:bg-slate-50 dark:hover:bg-slate-700 transition"
+        >
+          Print / PDF
+        </button>
+        <button
+          id="btn-clear-answers"
+          type="button"
+          class="rounded-xl border border-rose-200 dark:border-rose-900/60 bg-rose-50 dark:bg-rose-950/50 px-3.5 py-2 text-xs sm:text-sm font-medium text-rose-700 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-900/60 transition"
+        >
+          Clear Answers
+        </button>
+      </div>
+    </div>
+
+    <!-- Section tabs -->
+    <nav class="mx-auto max-w-6xl px-4 pb-3 flex flex-wrap gap-2" aria-label="Exam sections">
+      <button
+        data-tab="paper1"
+        type="button"
+        class="tab-btn rounded-xl px-4 py-2 text-sm font-semibold transition bg-indigo-600 text-white shadow-sm"
+      >
+        Paper 1 · Non-Calculator
+      </button>
+      <button
+        data-tab="paper2"
+        type="button"
+        class="tab-btn rounded-xl px-4 py-2 text-sm font-semibold transition bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-500 cursor-not-allowed"
+        title="Submit Paper 1 first to unlock Paper 2"
+      >
+        Paper 2 · Calculator (Locked)
+      </button>
+      <button
+        data-tab="markscheme"
+        type="button"
+        class="tab-btn hidden rounded-xl px-4 py-2 text-sm font-semibold transition bg-emerald-600 text-white hover:bg-emerald-500"
+      >
+        Teacher Grading
+      </button>
+    </nav>
+  </header>
+
+  <!-- Main exam workspace -->
+  <main class="mx-auto max-w-6xl px-4 py-6 space-y-6">
+    <!-- Status banner -->
+    <div id="status-banner" class="hidden rounded-2xl border border-indigo-200 dark:border-indigo-900/70 bg-indigo-50 dark:bg-indigo-950/50 px-4 py-3 text-sm text-indigo-900 dark:text-indigo-200 flex items-center justify-between gap-3 no-print">
+      <span id="status-banner-text"></span>
+      <button id="btn-dismiss-banner" type="button" class="text-xs font-semibold underline">Dismiss</button>
+    </div>
+
+    <!-- Active Paper Timer & Lock Status Panel -->
+    <section id="timer-panel" class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-5 shadow-sm no-print">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <span id="active-paper-badge" class="inline-flex items-center rounded-md bg-slate-100 dark:bg-slate-800 px-2.5 py-0.5 text-xs font-semibold text-slate-700 dark:text-slate-300">
+            PAPER 1 · NON-CALCULATOR
+          </span>
+          <h2 id="active-paper-title" class="text-lg font-bold mt-1">Paper 1 Exam Timer (45:00)</h2>
+          <p id="active-paper-rule" class="text-xs text-slate-500 dark:text-slate-400">
+            Calculators are not permitted. Submit Paper 1 to unlock Paper 2.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3">
+          <div id="timer-display" class="rounded-xl bg-slate-900 dark:bg-slate-950 text-white px-4 py-2 font-mono text-2xl font-bold tracking-wider tabular-nums">
+            45:00
+          </div>
+          <button id="timer-toggle" type="button" class="rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-500 transition">
+            Start
+          </button>
+          <button id="timer-reset" type="button" class="rounded-xl border border-slate-300 dark:border-slate-700 px-3.5 py-2 text-sm font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+            Reset
+          </button>
+        </div>
+      </div>
+      <div class="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
+        <span id="lock-status">Paper 2 status: Locked until Paper 1 is submitted</span>
+        <span id="completion-status">Filled fields: 0</span>
+      </div>
+    </section>
+
+    <!-- Paper 1 view -->
+    <section id="view-paper1" class="space-y-4">
+      <div class="print-card rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6 shadow-sm">
+        <div class="flex flex-wrap items-start justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-4">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Cambridge Primary Checkpoint</p>
+            <h2 class="text-2xl font-bold">MATHEMATICS 0096/01 · Paper 1</h2>
+            <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">
+              Time: <strong>45 minutes</strong> · Calculators: <strong>NOT ALLOWED</strong> · Maximum mark: <strong>40</strong>
+            </p>
+          </div>
+        </div>
+
+        <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+          <label class="block">
+            <span class="text-xs font-medium text-slate-600 dark:text-slate-300">Candidate Name</span>
+            <input data-answer="p1_candidate" type="text" placeholder="Enter your full name" class="mt-1 w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2" />
+          </label>
+          <label class="block">
+            <span class="text-xs font-medium text-slate-600 dark:text-slate-300">Centre / Class</span>
+            <input data-answer="p1_centre" type="text" placeholder="e.g. Stage 6A" class="mt-1 w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2" />
+          </label>
+        </div>
+
+        <div id="paper1-questions" class="mt-6 space-y-5"></div>
+        <div class="mt-6 pt-4 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3 no-print">
+          <span id="p1-submitted-badge" class="text-xs font-medium text-slate-500 dark:text-slate-400">Status: Not submitted</span>
+          <button
+            id="btn-submit-p1"
+            type="button"
+            class="rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-indigo-500 transition"
+          >
+            Submit Paper 1 &amp; Unlock Paper 2
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Paper 2 view -->
+    <section id="view-paper2" class="hidden space-y-4 print-page-break">
+      <div id="paper2-locked-card" class="rounded-2xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 p-8 text-center space-y-3">
+        <p class="text-xs font-semibold uppercase tracking-wider text-amber-600 dark:text-amber-400">Sequential Exam Lock</p>
+        <h2 class="text-xl font-bold">Paper 2 is locked</h2>
+        <p class="text-sm text-slate-600 dark:text-slate-400 max-w-md mx-auto">
+          You must submit <strong>Paper 1 (Non-Calculator)</strong> before accessing <strong>Paper 2 (Calculator)</strong>.
+        </p>
+        <button
+          id="btn-go-p1"
+          type="button"
+          class="rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-500 transition"
+        >
+          Return to Paper 1
+        </button>
+      </div>
+
+      <div id="paper2-unlocked-card" class="hidden print-card rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6 shadow-sm">
+        <div class="flex flex-wrap items-start justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-4">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Cambridge Primary Checkpoint</p>
+            <h2 class="text-2xl font-bold">MATHEMATICS 0096/02 · Paper 2</h2>
+            <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">
+              Time: <strong>45 minutes</strong> · Calculators: <strong>ALLOWED</strong> · Maximum mark: <strong>40</strong>
+            </p>
+          </div>
+        </div>
+
+        <!-- Split workspace: questions stay visible on the left while calculator docks on the right -->
+        <div id="p2-workspace" class="mt-6 grid grid-cols-1 gap-6 items-start">
+          <div id="p2-questions-column" class="min-w-0">
+            <div id="paper2-questions" class="space-y-5"></div>
+          </div>
+
+          <!-- Built-in Paper 2 Calculator (sticky/fixed side panel so questions remain immediately visible) -->
+          <aside id="p2-calculator-panel" class="hidden no-print rounded-2xl border border-emerald-300 dark:border-emerald-700 bg-white/95 dark:bg-slate-900/95 backdrop-blur p-4 space-y-3 shadow-xl lg:sticky lg:top-28 lg:max-h-[calc(100vh-8rem)] lg:overflow-y-auto">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">Paper 2 Calculator</span>
+                <span class="text-xs text-slate-500 dark:text-slate-400">Docked</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <button id="calc-copy-result" type="button" class="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-1 text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800">
+                  Copy Result
+                </button>
+                <button id="calc-close" type="button" class="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-1 text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800">
+                  Hide
+                </button>
+              </div>
+            </div>
+
+            <div class="space-y-3">
+              <div class="space-y-2">
+                <input
+                  id="calc-display"
+                  type="text"
+                  inputmode="decimal"
+                  placeholder="0"
+                  aria-label="Calculator expression"
+                  class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-4 py-2.5 text-right font-mono text-xl font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                />
+                <div id="calc-keypad" class="grid grid-cols-5 gap-1.5 text-sm font-semibold">
+                  <button type="button" data-calc="C" class="rounded-xl bg-rose-100 dark:bg-rose-950/70 text-rose-700 dark:text-rose-300 py-2 hover:bg-rose-200 dark:hover:bg-rose-900/70">C</button>
+                  <button type="button" data-calc="CE" class="rounded-xl bg-slate-200 dark:bg-slate-800 py-2 hover:bg-slate-300 dark:hover:bg-slate-700">CE</button>
+                  <button type="button" data-calc="(" class="rounded-xl bg-slate-200 dark:bg-slate-800 py-2 hover:bg-slate-300 dark:hover:bg-slate-700">(</button>
+                  <button type="button" data-calc=")" class="rounded-xl bg-slate-200 dark:bg-slate-800 py-2 hover:bg-slate-300 dark:hover:bg-slate-700">)</button>
+                  <button type="button" data-calc="÷" class="rounded-xl bg-indigo-100 dark:bg-indigo-950/70 text-indigo-700 dark:text-indigo-300 py-2 hover:bg-indigo-200 dark:hover:bg-indigo-900/70">÷</button>
+
+                  <button type="button" data-calc="7" class="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 py-2 hover:bg-slate-100 dark:hover:bg-slate-800">7</button>
+                  <button type="button" data-calc="8" class="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 py-2 hover:bg-slate-100 dark:hover:bg-slate-800">8</button>
+                  <button type="button" data-calc="9" class="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 py-2 hover:bg-slate-100 dark:hover:bg-slate-800">9</button>
+                  <button type="button" data-calc="×" class="rounded-xl bg-indigo-100 dark:bg-indigo-950/70 text-indigo-700 dark:text-indigo-300 py-2 hover:bg-indigo-200 dark:hover:bg-indigo-900/70">×</button>
+                  <button type="button" data-calc="%" class="rounded-xl bg-indigo-100 dark:bg-indigo-950/70 text-indigo-700 dark:text-indigo-300 py-2 hover:bg-indigo-200 dark:hover:bg-indigo-900/70">%</button>
+
+                  <button type="button" data-calc="4" class="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 py-2 hover:bg-slate-100 dark:hover:bg-slate-800">4</button>
+                  <button type="button" data-calc="5" class="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 py-2 hover:bg-slate-100 dark:hover:bg-slate-800">5</button>
+                  <button type="button" data-calc="6" class="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 py-2 hover:bg-slate-100 dark:hover:bg-slate-800">6</button>
+                  <button type="button" data-calc="-" class="rounded-xl bg-indigo-100 dark:bg-indigo-950/70 text-indigo-700 dark:text-indigo-300 py-2 hover:bg-indigo-200 dark:hover:bg-indigo-900/70">−</button>
+                  <button type="button" data-calc="^2" class="rounded-xl bg-slate-200 dark:bg-slate-800 py-2 hover:bg-slate-300 dark:hover:bg-slate-700">x²</button>
+
+                  <button type="button" data-calc="1" class="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 py-2 hover:bg-slate-100 dark:hover:bg-slate-800">1</button>
+                  <button type="button" data-calc="2" class="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 py-2 hover:bg-slate-100 dark:hover:bg-slate-800">2</button>
+                  <button type="button" data-calc="3" class="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 py-2 hover:bg-slate-100 dark:hover:bg-slate-800">3</button>
+                  <button type="button" data-calc="+" class="rounded-xl bg-indigo-100 dark:bg-indigo-950/70 text-indigo-700 dark:text-indigo-300 py-2 hover:bg-indigo-200 dark:hover:bg-indigo-900/70">+</button>
+                  <button type="button" data-calc="=" class="rounded-xl bg-emerald-600 text-white py-2 hover:bg-emerald-500">=</button>
+
+                  <button type="button" data-calc="0" class="col-span-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 py-2 hover:bg-slate-100 dark:hover:bg-slate-800">0</button>
+                  <button type="button" data-calc="." class="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 py-2 hover:bg-slate-100 dark:hover:bg-slate-800">.</button>
+                  <button type="button" data-calc="±" class="rounded-xl bg-slate-200 dark:bg-slate-800 py-2 hover:bg-slate-300 dark:hover:bg-slate-700">±</button>
+                  <button type="button" data-calc="sqrt" class="rounded-xl bg-slate-200 dark:bg-slate-800 py-2 hover:bg-slate-300 dark:hover:bg-slate-700">√</button>
+                </div>
+              </div>
+
+              <div class="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-2.5">
+                <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-1 mb-1.5">
+                  <span class="text-xs font-semibold text-slate-600 dark:text-slate-300">History</span>
+                  <button id="calc-clear-history" type="button" class="text-[11px] text-rose-600 dark:text-rose-400 hover:underline">Clear</button>
+                </div>
+                <ul id="calc-history" class="space-y-1 max-h-24 overflow-y-auto text-xs font-mono text-slate-600 dark:text-slate-300">
+                  <li class="text-slate-400">No calculations yet.</li>
+                </ul>
+              </div>
+            </div>
+          </aside>
+        </div>
+
+        <div class="mt-6 pt-4 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3 no-print">
+          <span id="p2-submitted-badge" class="text-xs font-medium text-slate-500 dark:text-slate-400">Status: Not submitted</span>
+          <button
+            id="btn-submit-p2"
+            type="button"
+            class="rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-emerald-500 transition"
+          >
+            Submit Paper 2
+          </button>
+        </div>
+
+        <!-- End-of-Paper-2 automated submission to teacher -->
+        <div id="p2-submission-box" class="mt-6 rounded-2xl border border-emerald-200 dark:border-emerald-900/70 bg-emerald-50/60 dark:bg-emerald-950/30 p-4 sm:p-5 space-y-4 no-print">
+          <div class="flex flex-wrap items-start justify-between gap-2">
+            <div>
+              <p class="text-xs font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">End-of-Exam Dispatch</p>
+              <h3 class="text-base sm:text-lg font-bold">Submit Completed Exam to Teacher for Grading</h3>
+              <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400">
+                Sends Paper 1 &amp; Paper 2 answers, keyword summary, and stylus stroke metadata automatically (with offline queue &amp; mailto fallback).
+              </p>
+            </div>
+            <span id="p2-last-dispatch" class="rounded-full bg-white dark:bg-slate-900 border border-emerald-300 dark:border-emerald-700 px-3 py-1 text-xs font-medium text-slate-600 dark:text-slate-300">
+              Not sent yet
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
+            <label class="block">
+              <span class="text-xs font-medium text-slate-600 dark:text-slate-300">Teacher Email *</span>
+              <input
+                id="student-teacher-email"
+                type="email"
+                placeholder="teacher@school.edu"
+                class="mt-1 w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2"
+              />
+            </label>
+            <label class="block">
+              <span class="text-xs font-medium text-slate-600 dark:text-slate-300">Student Name (Optional)</span>
+              <input
+                id="submit-student-name"
+                type="text"
+                placeholder="Matches candidate name if blank"
+                class="mt-1 w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2"
+              />
+            </label>
+            <label class="block">
+              <span class="text-xs font-medium text-slate-600 dark:text-slate-300">Notes for Teacher (Optional)</span>
+              <input
+                id="submit-student-notes"
+                type="text"
+                placeholder="e.g. Completed Q7 using stylus"
+                class="mt-1 w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2"
+              />
+            </label>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button
+              id="btn-send-to-teacher"
+              type="button"
+              class="rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-indigo-500 transition"
+            >
+              Send Automatically to Teacher
+            </button>
+            <button
+              id="btn-mailto-teacher"
+              type="button"
+              class="rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-4 py-2.5 text-sm font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 transition"
+            >
+              Open Mail Draft (mailto:)
+            </button>
+            <button
+              id="btn-download-json"
+              type="button"
+              class="rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-4 py-2.5 text-sm font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 transition"
+            >
+              Download JSON Report
+            </button>
+            <button
+              id="btn-download-html"
+              type="button"
+              class="rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-4 py-2.5 text-sm font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 transition"
+            >
+              Download HTML Report
+            </button>
+          </div>
+
+          <p id="p2-dispatch-status" class="text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-300">
+            Ready to submit. Local queue always records your attempt for Teacher Mode inspection.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Teacher Grading & Mark Scheme view (PIN-gated) -->
+    <section id="view-markscheme" class="hidden space-y-6 print-page-break">
+      <div class="print-card rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6 shadow-sm space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-4">
+          <div>
+            <h2 class="text-2xl font-bold">Teacher Grading &amp; Mark Scheme</h2>
+            <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">
+              Review typed responses and stylus workings, enter marks, and view totals (Paper 1: /40 · Paper 2: /40).
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 no-print">
+            <button
+              id="btn-save-marks"
+              type="button"
+              class="rounded-xl bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-500 transition"
+            >
+              Save Marks
+            </button>
+            <button
+              id="btn-calc-score"
+              type="button"
+              class="rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-500 transition"
+            >
+              Auto-Check Keywords
+            </button>
+            <button
+              id="btn-lock-teacher"
+              type="button"
+              class="rounded-xl border border-slate-300 dark:border-slate-700 px-4 py-2 text-sm font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 transition"
+            >
+              Exit Teacher Mode
+            </button>
+          </div>
+        </div>
+
+        <!-- Score summary & PIN management -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 no-print">
+          <div class="rounded-xl border border-slate-200 dark:border-slate-800 p-4 bg-slate-50 dark:bg-slate-950/50">
+            <p class="text-xs text-slate-500 uppercase font-semibold">Teacher Score Tally</p>
+            <p id="teacher-total-score" class="text-2xl font-bold mt-1">0 / 80</p>
+            <p id="teacher-breakdown-score" class="text-xs text-slate-500 mt-0.5">Paper 1: 0/40 · Paper 2: 0/40</p>
+          </div>
+          <div class="rounded-xl border border-slate-200 dark:border-slate-800 p-4 bg-slate-50 dark:bg-slate-950/50">
+            <p class="text-xs text-slate-500 uppercase font-semibold">Keyword Auto-Check</p>
+            <p id="auto-score-badge" class="text-sm font-semibold mt-2">—</p>
+          </div>
+          <div class="rounded-xl border border-slate-200 dark:border-slate-800 p-4 bg-slate-50 dark:bg-slate-950/50 space-y-2">
+            <p class="text-xs text-slate-500 uppercase font-semibold">Change Teacher PIN</p>
+            <div class="flex gap-2">
+              <input id="new-pin-input" type="password" inputmode="numeric" maxlength="8" placeholder="New PIN" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-1.5 text-sm" />
+              <button id="btn-save-pin" type="button" class="rounded-lg bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 px-3 py-1.5 text-xs font-semibold">Save</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Configurable dispatch endpoint & received submissions queue -->
+        <div class="rounded-xl border border-slate-200 dark:border-slate-800 p-4 bg-slate-50 dark:bg-slate-950/50 space-y-3 no-print">
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <label class="block text-xs">
+              <span class="font-semibold uppercase text-slate-500">Default Teacher Email</span>
+              <input id="teacher-default-email" type="email" placeholder="teacher@school.edu" class="mt-1 w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-1.5 text-sm" />
+            </label>
+            <label class="block text-xs md:col-span-2">
+              <span class="font-semibold uppercase text-slate-500">Automated Endpoint (FormSubmit.co / Webhook / EmailJS Proxy)</span>
+              <div class="mt-1 flex gap-2">
+                <input id="teacher-endpoint-url" type="url" placeholder="https://formsubmit.co/ajax/teacher@school.edu" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-1.5 text-sm" />
+                <button id="btn-save-dispatch-cfg" type="button" class="rounded-lg bg-indigo-600 text-white px-4 py-1.5 text-xs font-semibold hover:bg-indigo-500">Save</button>
+              </div>
+            </label>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200 dark:border-slate-800">
+            <h3 class="text-sm font-bold">Submitted Student Queue (Local &amp; Dispatched)</h3>
+            <button id="btn-clear-queue" type="button" class="rounded-lg border border-rose-300 dark:border-rose-700 text-rose-600 dark:text-rose-400 px-3 py-1 text-xs font-semibold">Clear Queue</button>
+          </div>
+          <div id="teacher-submissions-queue" class="space-y-2 text-xs"></div>
+        </div>
+
+        <div id="markscheme-content" class="grid grid-cols-1 lg:grid-cols-2 gap-6"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Teacher PIN Modal -->
+  <div id="pin-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+    <div class="w-full max-w-sm rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-xl space-y-4">
+      <div>
+        <h3 class="text-lg font-bold">Teacher Mode PIN</h3>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
+          Enter the teacher PIN to unlock grading, mark schemes, and stylus reviews (default: <code class="font-mono">1234</code>).
+        </p>
+      </div>
+      <input
+        id="pin-input"
+        type="password"
+        inputmode="numeric"
+        maxlength="8"
+        placeholder="Enter PIN"
+        class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3.5 py-2.5 text-sm"
+      />
+      <p id="pin-error" class="hidden text-xs text-rose-600 dark:text-rose-400 font-medium">Incorrect PIN. Please try again.</p>
+      <div class="flex justify-end gap-2">
+        <button id="btn-pin-cancel" type="button" class="rounded-xl border border-slate-300 dark:border-slate-700 px-4 py-2 text-sm font-semibold">Cancel</button>
+        <button id="btn-pin-submit" type="button" class="rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-500">Unlock</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * Cambridge Primary Checkpoint Mathematics (0096) Stage 6
+     * Two 40-mark papers with stylus writing canvases, sequential locking,
+     * PIN-gated teacher mode, mark entry, and localStorage persistence.
+     */
+    const EXAM_DATA = {
+      paper1: [
+        {
+          id: 'p1_q1',
+          num: 1,
+          marks: 1,
+          source: '0096/01/A/M/25 · Non-calculator',
+          prompt: 'Calculate $1 + 0.02 + 0.003$.',
+          placeholder: 'Type a decimal (3 decimal places)',
+          answerKey: '$1.023$ · check: $1.023 - 0.023 = 1$',
+          accepted: ['1.023']
+        },
+        {
+          id: 'p1_q2',
+          num: 2,
+          marks: 1,
+          source: '0096/01/A/M/25 · Non-calculator',
+          prompt: 'Write the fraction $\\frac{7}{21}$ in its simplest form.',
+          placeholder: 'Type a simplified fraction, e.g. a/b',
+          answerKey: '$\\frac{1}{3}$ · divide numerator and denominator by $7$',
+          accepted: ['1/3']
+        },
+        {
+          id: 'p1_q3',
+          num: 3,
+          marks: 1,
+          source: '0096/01/A/M/25 · Non-calculator',
+          prompt: 'Calculate $101.91 + 10.205$.',
+          placeholder: 'Type a decimal number',
+          answerKey: '$112.115$ · align decimal points before adding',
+          accepted: ['112.115']
+        },
+        {
+          id: 'p1_q4',
+          num: 4,
+          marks: 1,
+          source: '0096/01/A/M/25 · Non-calculator',
+          prompt: 'A baker uses $1355\\text{ kg}$ of flour every day. Calculate how much flour the baker uses in $7$ days.',
+          placeholder: 'Enter mass in kg',
+          answerKey: '$9485\\text{ kg}$ · $1355 \\times 7$',
+          accepted: ['9485']
+        },
+        {
+          id: 'p1_q5',
+          num: 5,
+          marks: 1,
+          source: '0096/01/A/M/25 · Non-calculator',
+          prompt: 'Sequence: $34, 27, 20, \\dots$ Write the number in the sequence that is between $-10$ and $-20$.',
+          placeholder: 'Enter a negative integer',
+          answerKey: '$-15$ · term-to-term rule $-7$',
+          accepted: ['-15']
+        },
+        {
+          id: 'p1_q6',
+          num: 6,
+          marks: 1,
+          source: '0096/01/A/M/25 · Non-calculator',
+          prompt: 'Data investigation: match "favourite fruit" and "date of birth" to "is there a link between favourite fruit and favourite ice cream flavour?"',
+          placeholder: 'Name the two linked variables',
+          answerKey: 'Favourite fruit with ice cream flavour · exclude date of birth',
+          accepted: ['fruit', 'ice cream']
+        },
+        {
+          id: 'p1_q7',
+          num: 7,
+          marks: 1,
+          source: '0096/01/A/M/25 · Non-calculator',
+          prompt: 'Oliver buys $10$ of each of two types of fruit for $\$20$ total from $\$0.20, \$0.35, \$0.45, \$0.90, \$0.95, \$1.10, \$2.00, \$2.45$. Name the two prices.',
+          placeholder: 'Enter two prices from the list',
+          answerKey: '$\$0.90$ and $\$1.10$ · unit sum $\$2.00$',
+          accepted: ['0.90', '1.10']
+        },
+        {
+          id: 'p1_q8',
+          num: 8,
+          marks: 1,
+          source: '0096/01/O/N/25 · Non-calculator',
+          prompt: 'Plot the point with coordinates $(-1, 2)$ on a coordinate grid. State its quadrant.',
+          placeholder: 'Ordinal number or quadrant name',
+          answerKey: 'Second quadrant · $x < 0, y > 0$',
+          accepted: ['2', 'second', 'quadrant']
+        },
+        {
+          id: 'p1_q9',
+          num: 9,
+          marks: 1,
+          source: '0096/01/O/N/25 · Non-calculator',
+          prompt: 'Spinner with $8$ equal sections: $1, 2, 3, 2, 2, 1, 1, 4$. What is the probability of spinning $2$?',
+          placeholder: 'Write as a fraction out of 8',
+          answerKey: '$\\frac{3}{8}$ · three favourable outcomes out of eight',
+          accepted: ['3/8']
+        },
+        {
+          id: 'p1_q10',
+          num: 10,
+          marks: 1,
+          source: '0096/01/O/N/25 · Non-calculator',
+          prompt: 'Calculate $\\frac{5 + 5 \\times 2}{6 \\times 2}$ (check order of operations).',
+          placeholder: 'Fraction or decimal value',
+          answerKey: '$\\frac{5}{4}$ or $1.25$ · numerator $15$, denominator $12$',
+          accepted: ['1.25', '15/12', '5/4']
+        },
+        {
+          id: 'p1_q11',
+          num: 11,
+          marks: 2,
+          source: '0096/01/O/N/25 · Non-calculator',
+          prompt: '(a) Write $17\\%$ as a fraction; (b) write $2\\frac{3}{10}$ as a decimal.',
+          placeholder: 'Give both (a) and (b)',
+          answerKey: '$a=\\frac{17}{100}$ · $b=2.3$',
+          accepted: ['17/100', '2.3']
+        },
+        {
+          id: 'p1_q12',
+          num: 12,
+          marks: 1,
+          source: '0096/01/O/N/25 · Non-calculator',
+          prompt: 'Classify an angle of $125^\\circ$ (acute, right, obtuse, or reflex).',
+          placeholder: 'Angle type',
+          answerKey: 'Obtuse · strictly between $90^\\circ$ and $180^\\circ$',
+          accepted: ['obtuse']
+        },
+        {
+          id: 'p1_q13',
+          num: 13,
+          marks: 1,
+          source: '0096/01/format · Non-calculator',
+          prompt: 'Round $46.849$ to the nearest whole number.',
+          placeholder: 'Whole number',
+          answerKey: '$47$ · tenths digit $8 \\ge 5$',
+          accepted: ['47']
+        },
+        {
+          id: 'p1_q14',
+          num: 14,
+          marks: 1,
+          source: '0096/01/format · Non-calculator',
+          prompt: 'Calculate $350 \\times 40$.',
+          placeholder: 'Product',
+          answerKey: '$14000$ · $35 \\times 4 \\times 100$',
+          accepted: ['14000']
+        },
+        {
+          id: 'p1_q15',
+          num: 15,
+          marks: 1,
+          source: '0096/01/format · Non-calculator',
+          prompt: 'Find the missing number: $\\square - 245 = 680$.',
+          placeholder: 'Missing integer',
+          answerKey: '$925$ · $680 + 245$',
+          accepted: ['925']
+        },
+        {
+          id: 'p1_q16',
+          num: 16,
+          marks: 2,
+          source: '0096/01/O/N/25 · Non-calculator',
+          prompt: 'Compare using $<$, $=$, or $>$: $\\frac{3}{7}$ vs $\\frac{2}{7}$; $0.3$ vs $3\\%$; $40\\%$ vs $\\frac{2}{5}$.',
+          placeholder: 'Three comparison symbols',
+          answerKey: '$>$, $>$, $=$ · $0.3 > 0.03$, $0.4 = 0.4$',
+          accepted: ['>', '=']
+        },
+        {
+          id: 'p1_q17',
+          num: 17,
+          marks: 1,
+          source: '0096/01/O/N/25 · Non-calculator',
+          prompt: 'The $4$-digit number $4\\square 39$ is divisible by $9$. Write the missing digit.',
+          placeholder: 'Single digit (0–9)',
+          answerKey: '$2$ · digit sum $4+2+3+9 = 18$',
+          accepted: ['2']
+        },
+        {
+          id: 'p1_q18',
+          num: 18,
+          marks: 1,
+          source: '0096/01/O/N/25 · Non-calculator',
+          prompt: 'Convert $\\frac{33}{12}$ to a mixed number in simplest form.',
+          placeholder: 'Mixed number (whole + fraction)',
+          answerKey: '$2\\frac{3}{4}$ · $33 = 2 \\times 12 + 9$',
+          accepted: ['2 3/4', '3/4']
+        },
+        {
+          id: 'p1_q19',
+          num: 19,
+          marks: 1,
+          source: '0096/01/O/N/25 · Non-calculator',
+          prompt: 'Calculate $0.84 \\div 6$.',
+          placeholder: 'Decimal quotient',
+          answerKey: '$0.14$ · $84 \\div 6 = 14$',
+          accepted: ['0.14']
+        },
+        {
+          id: 'p1_q20',
+          num: 20,
+          marks: 1,
+          source: '0096/01/O/N/25 · Non-calculator',
+          prompt: 'Calculate $6.14 \\times 23$.',
+          placeholder: 'Decimal product',
+          answerKey: '$141.22$ · $614 \\times 23 \\div 100$',
+          accepted: ['141.22']
+        },
+        {
+          id: 'p1_q21',
+          num: 21,
+          marks: 1,
+          source: '0096/01/O/N/25 · Non-calculator',
+          prompt: 'Carlos multiplies two different prime numbers together. How many factors does the new number have?',
+          placeholder: 'Count of factors',
+          answerKey: '$4$ · divisors are $1, p, q, pq$',
+          accepted: ['4']
+        },
+        {
+          id: 'p1_q22',
+          num: 22,
+          marks: 1,
+          source: '0096/01/format · Non-calculator',
+          prompt: 'Write $0.09$ as a percentage.',
+          placeholder: 'Percentage value',
+          answerKey: '$9\\%$ · $0.09 \\times 100$',
+          accepted: ['9%', '9']
+        },
+        {
+          id: 'p1_q23',
+          num: 23,
+          marks: 1,
+          source: '0096/01/format · Non-calculator',
+          prompt: 'Find the perimeter of a square of side $7.5\\text{ cm}$.',
+          placeholder: 'Perimeter in cm',
+          answerKey: '$30\\text{ cm}$ · $4 \\times 7.5$',
+          accepted: ['30']
+        },
+        {
+          id: 'p1_q24',
+          num: 24,
+          marks: 1,
+          source: '0096/01/A/M/25 · Non-calculator',
+          prompt: 'Describe the image of a triangle rotated $90^\\circ$ clockwise around point $A$.',
+          placeholder: 'Angle, direction, and centre',
+          answerKey: 'Turned $90^\\circ$ clockwise about $A$ · congruent image',
+          accepted: ['90', 'clockwise']
+        },
+        {
+          id: 'p1_q25',
+          num: 25,
+          marks: 2,
+          source: '0096/01/A/M/25 · Non-calculator',
+          prompt: 'Classify sums as $>1$ or $<1$: $\\frac{1}{2} + \\frac{1}{4}$; $\\frac{4}{5} + \\frac{5}{6}$; $\\frac{1}{5} + \\frac{2}{6}$.',
+          placeholder: 'Three comparisons with 1',
+          answerKey: '$<1$, $>1$, $<1$ · compare against $\\frac{1}{2}$ benchmarks',
+          accepted: ['<1', '>1']
+        },
+        {
+          id: 'p1_q26',
+          num: 26,
+          marks: 3,
+          source: '0096/01/A/M/25 · Non-calculator',
+          prompt: '(a) Surface area of a $2\\times 2\\times 3$ cuboid ($1\\text{ cm}^2$ faces); (b) cubes in a prism of volume $12\\text{ cm}^3$.',
+          placeholder: 'Surface area (cm²) and cube count',
+          answerKey: '$a=32\\text{ cm}^2$ · $b=12$ unit cubes',
+          accepted: ['32', '12']
+        },
+        {
+          id: 'p1_q27',
+          num: 27,
+          marks: 2,
+          source: '0096/01/O/N/25 · Non-calculator',
+          prompt: 'Is $-8 > -3$ true or false? Is $-12 < -5$ true or false?',
+          placeholder: 'Two truth values',
+          answerKey: 'False, True · further left on number line is smaller',
+          accepted: ['false', 'true']
+        },
+        {
+          id: 'p1_q28',
+          num: 28,
+          marks: 2,
+          source: '0096/01/format · Non-calculator',
+          prompt: 'Find the missing angle in a triangle with angles $48^\\circ$ and $67^\\circ$.',
+          placeholder: 'Angle in degrees',
+          answerKey: '$65^\\circ$ · $180^\\circ - (48^\\circ + 67^\\circ)$',
+          accepted: ['65']
+        },
+        {
+          id: 'p1_q29',
+          num: 29,
+          marks: 3,
+          source: '0096/01/A/M/25 · Non-calculator',
+          prompt: 'A school has $105$ apples and pears in total. There are $2$ pears for every $3$ apples. How many apples are there?',
+          placeholder: 'Number of apples',
+          answerKey: '$63$ apples · $3$ of $5$ parts, $42$ pears',
+          accepted: ['63']
+        }
+      ],
+      paper2: [
+        {
+          id: 'p2_q1',
+          num: 1,
+          marks: 1,
+          source: '0096/02/A/M/25 · Calculator',
+          prompt: 'Write a number in the box to make $\\frac{\\square}{100} = 0.25$ correct.',
+          placeholder: 'Numerator out of 100',
+          answerKey: '$25$ · $0.25 \\times 100$',
+          accepted: ['25']
+        },
+        {
+          id: 'p2_q2',
+          num: 2,
+          marks: 1,
+          source: '0096/02/A/M/25 · Calculator',
+          prompt: 'Sequence: $1, 4, 9, 16, \\dots$ Write the $8$th term.',
+          placeholder: 'Square number',
+          answerKey: '$64$ · $8^2$',
+          accepted: ['64']
+        },
+        {
+          id: 'p2_q3',
+          num: 3,
+          marks: 1,
+          source: '0096/02/A/M/25 · Calculator',
+          prompt: 'A chair has mass $30\\text{ kg}$. A bookcase has mass $\\frac{3}{5}$ of the chair. Calculate the mass of the bookcase.',
+          placeholder: 'Mass in kg',
+          answerKey: '$18\\text{ kg}$ · $\\frac{3}{5} \\times 30$',
+          accepted: ['18']
+        },
+        {
+          id: 'p2_q4',
+          num: 4,
+          marks: 1,
+          source: '0096/02/format · Calculator',
+          prompt: 'Calculate $18.5\\%$ of $640$.',
+          placeholder: 'Decimal result',
+          answerKey: '$118.4$ · $0.185 \\times 640$',
+          accepted: ['118.4']
+        },
+        {
+          id: 'p2_q5',
+          num: 5,
+          marks: 1,
+          source: '0096/02/A/M/25 · Calculator',
+          prompt: 'Order from smallest to largest: $11.50, 11.55, 10.05, 10.95, 11.05$.',
+          placeholder: 'Five decimals in ascending order',
+          answerKey: '$10.05, 10.95, 11.05, 11.50, 11.55$ · ascending order',
+          accepted: ['10.05']
+        },
+        {
+          id: 'p2_q6',
+          num: 6,
+          marks: 1,
+          source: '0096/02/A/M/25 · Calculator',
+          prompt: 'How many squares form a net of a closed cube?',
+          placeholder: 'Number of faces',
+          answerKey: '$6$ · six congruent faces',
+          accepted: ['6']
+        },
+        {
+          id: 'p2_q7',
+          num: 7,
+          marks: 1,
+          source: '0096/02/A/M/25 · Calculator',
+          prompt: 'Bag has $5$ green, $3$ yellow, and $2$ pink sweets. Chance of picking yellow is $\\frac{3}{\\square}$.',
+          placeholder: 'Total sweets in the bag',
+          answerKey: '$10$ · $5 + 3 + 2$',
+          accepted: ['10']
+        },
+        {
+          id: 'p2_q8',
+          num: 8,
+          marks: 1,
+          source: '0096/02/format · Calculator',
+          prompt: 'Calculate $\\frac{48.6 + 17.35}{2.5}$.',
+          placeholder: 'Decimal quotient',
+          answerKey: '$26.38$ · $65.95 \\div 2.5$',
+          accepted: ['26.38']
+        },
+        {
+          id: 'p2_q9',
+          num: 9,
+          marks: 1,
+          source: '0096/02/format · Calculator',
+          prompt: 'Round $19.954$ to $1$ decimal place.',
+          placeholder: 'Rounded to 1 d.p.',
+          answerKey: '$20.0$ · hundredths digit $5$ rounds up',
+          accepted: ['20', '20.0']
+        },
+        {
+          id: 'p2_q10',
+          num: 10,
+          marks: 1,
+          source: '0096/02/A/M/25 · Calculator',
+          prompt: 'Reflection in a mirror line preserves side lengths and angles. State the invariant property.',
+          placeholder: 'Geometric property',
+          answerKey: 'Congruence · identical side lengths and angles',
+          accepted: ['congruent', 'same']
+        },
+        {
+          id: 'p2_q11',
+          num: 11,
+          marks: 1,
+          source: '0096/02/A/M/25 · Calculator',
+          prompt: 'Which regular polygon has rotational symmetry of order $2$ (and not $4$)?',
+          placeholder: 'Name of quadrilateral',
+          answerKey: 'Oblong rectangle · half-turn symmetry only',
+          accepted: ['rectangle', 'parallelogram']
+        },
+        {
+          id: 'p2_q12',
+          num: 12,
+          marks: 1,
+          source: '0096/02/format · Calculator',
+          prompt: 'Calculate $\\sqrt{148.84}$.',
+          placeholder: 'Positive square root',
+          answerKey: '$12.2$ · $12.2^2 = 148.84$',
+          accepted: ['12.2']
+        },
+        {
+          id: 'p2_q13',
+          num: 13,
+          marks: 1,
+          source: '0096/02/format · Calculator',
+          prompt: 'An isosceles triangle has vertex angle $75^\\circ$. Find one base angle.',
+          placeholder: 'Angle in degrees',
+          answerKey: '$52.5^\\circ$ · $(180^\\circ - 75^\\circ) \\div 2$',
+          accepted: ['52.5']
+        },
+        {
+          id: 'p2_q14',
+          num: 14,
+          marks: 2,
+          source: '0096/02/format · Calculator',
+          prompt: 'Loaves to rolls ratio is $2:5$. How many rolls for $70$ loaves?',
+          placeholder: 'Number of rolls',
+          answerKey: '$175$ · scale factor $35$',
+          accepted: ['175']
+        },
+        {
+          id: 'p2_q15',
+          num: 15,
+          marks: 2,
+          source: '0096/02/format · Calculator',
+          prompt: 'Using the $2:5$ ratio, how many loaves for $150$ rolls?',
+          placeholder: 'Number of loaves',
+          answerKey: '$60$ · scale factor $30$',
+          accepted: ['60']
+        },
+        {
+          id: 'p2_q16',
+          num: 16,
+          marks: 2,
+          source: '0096/02/format · Calculator',
+          prompt: 'Calculate $12.6^2 - 4.4^2$.',
+          placeholder: 'Difference of squares',
+          answerKey: '$139.4$ · $158.76 - 19.36$',
+          accepted: ['139.4']
+        },
+        {
+          id: 'p2_q17',
+          num: 17,
+          marks: 2,
+          source: '0096/02/format · Calculator',
+          prompt: 'Out of $1000$ people, $240$ choose Saturday. Write this as a decimal.',
+          placeholder: 'Decimal proportion',
+          answerKey: '$0.24$ · $240 \\div 1000$',
+          accepted: ['0.24']
+        },
+        {
+          id: 'p2_q18',
+          num: 18,
+          marks: 2,
+          source: '0096/02/format · Calculator',
+          prompt: 'A jacket costs $£84$ after a $12.5\\%$ discount. What was the original price?',
+          placeholder: 'Original price (£)',
+          answerKey: '$96$ · $84 \\div 0.875$',
+          accepted: ['96']
+        },
+        {
+          id: 'p2_q19',
+          num: 19,
+          marks: 2,
+          source: '0096/02/format · Calculator',
+          prompt: 'Find the mean of $14.5, 18.2, 16.9, 15.6$.',
+          placeholder: 'Mean value',
+          answerKey: '$16.3$ · $65.2 \\div 4$',
+          accepted: ['16.3']
+        },
+        {
+          id: 'p2_q20',
+          num: 20,
+          marks: 2,
+          source: '0096/02/format · Calculator',
+          prompt: 'Calculate $\\frac{315.9 + 184.1}{16}$.',
+          placeholder: 'Decimal result',
+          answerKey: '$31.25$ · $500 \\div 16$',
+          accepted: ['31.25']
+        },
+        {
+          id: 'p2_q21',
+          num: 21,
+          marks: 2,
+          source: '0096/02/format · Calculator',
+          prompt: 'Convert $3.45\\text{ km}$ into centimetres.',
+          placeholder: 'Length in cm',
+          answerKey: '$345000$ · $3.45 \\times 100000$',
+          accepted: ['345000']
+        },
+        {
+          id: 'p2_q22',
+          num: 22,
+          marks: 2,
+          source: '0096/02/format · Calculator',
+          prompt: 'A train leaves at $08:47$ and arrives at $11:19$. How many minutes long is the journey?',
+          placeholder: 'Duration in minutes',
+          answerKey: '$152$ minutes · $2\\text{ h }32\\text{ min}$',
+          accepted: ['152']
+        },
+        {
+          id: 'p2_q23',
+          num: 23,
+          marks: 2,
+          source: '0096/02/format · Calculator',
+          prompt: 'Find the area of a circle with radius $5\\text{ cm}$ using $\\pi \\approx 3.14$.',
+          placeholder: 'Area in cm²',
+          answerKey: '$78.5\\text{ cm}^2$ · $3.14 \\times 25$',
+          accepted: ['78.5']
+        },
+        {
+          id: 'p2_q24',
+          num: 24,
+          marks: 2,
+          source: '0096/02/format · Calculator',
+          prompt: 'A box holds $24$ tins. How many full boxes are needed for $415$ tins?',
+          placeholder: 'Number of boxes',
+          answerKey: '$18$ boxes · $415 = 17 \\times 24 + 7$',
+          accepted: ['18']
+        },
+        {
+          id: 'p2_q25',
+          num: 25,
+          marks: 2,
+          source: '0096/02/format · Calculator',
+          prompt: 'Calculate $15\\%$ of $380$ plus $25\\%$ of $120$.',
+          placeholder: 'Total value',
+          answerKey: '$87$ · $57 + 30$',
+          accepted: ['87']
+        },
+        {
+          id: 'p2_q26',
+          num: 26,
+          marks: 2,
+          source: '0096/02/format · Calculator',
+          prompt: 'Find the median of $12.4, 9.8, 15.1, 11.2, 13.7, 10.6$.',
+          placeholder: 'Median value',
+          answerKey: '$11.8$ · mean of $11.2$ and $12.4$',
+          accepted: ['11.8']
+        },
+        {
+          id: 'p2_q27',
+          num: 27,
+          marks: 2,
+          source: '0096/02/format · Calculator',
+          prompt: 'A cuboid measures $12.5\\text{ cm} \\times 4\\text{ cm} \\times 6\\text{ cm}$. Find its volume.',
+          placeholder: 'Volume in cm³',
+          answerKey: '$300\\text{ cm}^3$ · $50 \\times 6$',
+          accepted: ['300']
+        },
+        {
+          id: 'p2_q28',
+          num: 28,
+          marks: 2,
+          source: '0096/02/format · Calculator',
+          prompt: 'Which graph shows correlation between arm length and leg length?',
+          placeholder: 'Graph type',
+          answerKey: 'Scatter graph · bivariate numerical data',
+          accepted: ['scatter']
+        }
+      ]
+    };
+
+    const STORAGE_KEY = 'checkpoint_0096_answers_en_v1';
+    const CANVAS_KEY = 'checkpoint_0096_strokes_en_v1';
+    const STATE_KEY = 'checkpoint_0096_state_en_v1';
+    const SCORES_KEY = 'checkpoint_0096_scores_en_v1';
+    const PIN_KEY = 'checkpoint_0096_teacher_pin_v1';
+    const DISPATCH_CFG_KEY = 'checkpoint_0096_dispatch_cfg_v1';
+    const SUBMISSIONS_QUEUE_KEY = 'checkpoint_0096_submissions_queue_v1';
+    const THEME_KEY = 'checkpoint_0096_theme_mode_v1';
+    const DURATION_SECONDS = 45 * 60;
+
+    const timers = {
+      paper1: { remaining: DURATION_SECONDS, running: false, intervalId: null },
+      paper2: { remaining: DURATION_SECONDS, running: false, intervalId: null }
+    };
+
+    const canvasTools = {}; // per questionId: { mode: 'pen'|'eraser', penOnly: boolean, size: number }
+    const canvasStrokes = {}; // per questionId: array of stroke objects
+
+    let activeTab = 'paper1';
+    let teacherUnlocked = false;
+
+    /**
+     * Safely parses JSON from localStorage with a fallback value.
+     */
+    function loadJSON(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch {
+        return fallback;
+      }
+    }
+
+    /**
+     * Safely serializes and writes JSON to localStorage.
+     */
+    function saveJSON(key, value) {
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+      } catch {
+        // Ignore storage quota or sandbox errors
+      }
+    }
+
+    function getExamState() {
+      return loadJSON(STATE_KEY, { p1Submitted: false, p2Submitted: false });
+    }
+
+    function setExamState(nextState) {
+      saveJSON(STATE_KEY, nextState);
+    }
+
+    function getTeacherPin() {
+      try {
+        return localStorage.getItem(PIN_KEY) || '1234';
+      } catch {
+        return '1234';
+      }
+    }
+
+    function syncLocksUI() {
+      const state = getExamState();
+      const p2Unlocked = Boolean(state.p1Submitted || teacherUnlocked);
+      const p2Tab = document.querySelector('[data-tab="paper2"]');
+      const msTab = document.querySelector('[data-tab="markscheme"]');
+      const lockedCard = document.getElementById('paper2-locked-card');
+      const unlockedCard = document.getElementById('paper2-unlocked-card');
+      const lockStatus = document.getElementById('lock-status');
+      const p1Badge = document.getElementById('p1-submitted-badge');
+      const p2Badge = document.getElementById('p2-submitted-badge');
+      const teacherBtn = document.getElementById('btn-teacher-mode');
+
+      if (p2Tab) {
+        p2Tab.textContent = p2Unlocked ? 'Paper 2 · Calculator' : 'Paper 2 · Calculator (Locked)';
+        p2Tab.classList.toggle('cursor-not-allowed', !p2Unlocked);
+        p2Tab.classList.toggle('opacity-60', !p2Unlocked);
+      }
+      if (lockedCard) lockedCard.classList.toggle('hidden', p2Unlocked);
+      if (unlockedCard) unlockedCard.classList.toggle('hidden', !p2Unlocked);
+      if (lockStatus) {
+        lockStatus.textContent = p2Unlocked
+          ? 'Paper 2 status: Unlocked'
+          : 'Paper 2 status: Locked until Paper 1 is submitted';
+      }
+      if (p1Badge) {
+        p1Badge.textContent = state.p1Submitted ? 'Status: Submitted' : 'Status: Not submitted';
+      }
+      if (p2Badge) {
+        p2Badge.textContent = state.p2Submitted ? 'Status: Submitted' : 'Status: Not submitted';
+      }
+      if (msTab) msTab.classList.toggle('hidden', !teacherUnlocked);
+      if (teacherBtn) {
+        teacherBtn.textContent = teacherUnlocked ? 'Teacher Mode: Unlocked' : 'Teacher Mode: Locked';
+      }
+    }
+
+    function showBanner(msg) {
+      const banner = document.getElementById('status-banner');
+      document.getElementById('status-banner-text').textContent = msg;
+      banner.classList.remove('hidden');
+    }
+
+    /**
+     * Converts inline ($...$) and display ($$...$$) LaTeX into KaTeX HTML
+     * while escaping plain text so division expressions render as fractions.
+     */
+    function escapeHtml(text) {
+      return String(text || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function renderLatexText(text) {
+      const raw = String(text || '');
+      // Each sub-question (a)/(b)/(c)/(d) is rendered as a block row (column),
+      // with its own content flowing inline on that row.
+      const subqMatches = [];
+      const formattedRaw = raw.replace(
+        /(?:^|\s+)\(([a-d])\)\s*/gi,
+        (match, letter, offset) => {
+          const token = `@@SUBQ_${subqMatches.length}@@`;
+          subqMatches.push({ letter: letter.toLowerCase(), isFirst: offset === 0 });
+          return token;
+        }
+      );
+      const tokenRegex = /(\$\$[\s\S]+?\$\$|\$[^$\n]+?\$|@@SUBQ_\d+@@)/g;
+      const parts = formattedRaw.split(tokenRegex);
+
+      return parts.map(part => {
+        if (!part) return '';
+        const subqMatch = part.match(/^@@SUBQ_(\d+)@@$/);
+        if (subqMatch) {
+          const info = subqMatches[Number(subqMatch[1])];
+          const cls = info.isFirst ? 'subq-row subq-row-first' : 'subq-row';
+          return `<span class="${cls}"><span class="subq-label">(${info.letter})</span>`;
+        }
+        const isDisplay = part.startsWith('$$') && part.endsWith('$$');
+        const isInline = !isDisplay && part.startsWith('$') && part.endsWith('$');
+        if (!isDisplay && !isInline) {
+          return escapeHtml(part);
+        }
+        const tex = isDisplay ? part.slice(2, -2) : part.slice(1, -1);
+        if (window.katex && typeof window.katex.renderToString === 'function') {
+          try {
+            return window.katex.renderToString(tex, {
+              displayMode: isDisplay,
+              throwOnError: false
+            });
+          } catch {
+            return escapeHtml(part);
+          }
+        }
+        return escapeHtml(part);
+      }).join('') + (subqMatches.length ? '</span>'.repeat(subqMatches.length) : '');
+    }
+
+    function renderAllLatex(root = document.body) {
+      if (!window.katex || typeof window.katex.renderToString !== 'function') return;
+      root.querySelectorAll('[data-latex]').forEach(el => {
+        el.innerHTML = renderLatexText(el.dataset.latex);
+      });
+    }
+
+    function saveDispatchConfig(cfg) {
+      saveJSON(DISPATCH_CFG_KEY, cfg);
+    }
+
+    function syncDispatchInputs() {
+      const cfg = getDispatchConfig();
+      const defaultEmailEl = document.getElementById('teacher-default-email');
+      const endpointEl = document.getElementById('teacher-endpoint-url');
+      const studentEmailEl = document.getElementById('student-teacher-email');
+      if (defaultEmailEl) defaultEmailEl.value = cfg.teacherEmail || '';
+      if (endpointEl) endpointEl.value = cfg.endpointUrl || '';
+      if (studentEmailEl && !studentEmailEl.value && cfg.teacherEmail) {
+        studentEmailEl.value = cfg.teacherEmail;
+      }
+    }
+
+    function buildSubmissionPayload(teacherEmail, studentNameInput, notes) {
+      const answers = loadJSON(STORAGE_KEY, {});
+      const candidateName = (studentNameInput || '').trim() || answers.p2_candidate || answers.p1_candidate || 'Anonymous Candidate';
+      const questions = [
+        ...EXAM_DATA.paper1.map(q => ({
+          id: q.id,
+          paper: 'Paper 1',
+          number: q.num,
+          answer: answers[q.id] || '',
+          stylusStrokes: (canvasStrokes[q.id] || []).length
+        })),
+        ...EXAM_DATA.paper2.map(q => ({
+          id: q.id,
+          paper: 'Paper 2',
+          number: q.num,
+          answer: answers[q.id] || '',
+          stylusStrokes: (canvasStrokes[q.id] || []).length
+        }))
+      ];
+
+      const allItems = [...EXAM_DATA.paper1, ...EXAM_DATA.paper2];
+      let matched = 0;
+      allItems.forEach(q => {
+        const val = (answers[q.id] || '').toLowerCase();
+        if (val && q.accepted.some(token => val.includes(token.toLowerCase()))) matched++;
+      });
+
+      return {
+        exam: 'Cambridge Primary Checkpoint Mathematics 0096',
+        teacherEmail,
+        studentName: candidateName,
+        notes: (notes || '').trim(),
+        submittedAt: new Date().toISOString(),
+        keywordSummary: `${matched}/${allItems.length}`,
+        questions
+      };
+    }
+
+    function renderSubmissionsQueue() {
+      const container = document.getElementById('teacher-submissions-queue');
+      if (!container) return;
+      const queue = loadJSON(SUBMISSIONS_QUEUE_KEY, []);
+      if (!queue.length) {
+        container.innerHTML = '<p class="text-slate-500">No submissions recorded yet.</p>';
+        return;
+      }
+      container.innerHTML = queue.map((entry, idx) => `
+        <div class="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2">
+          <div>
+            <span class="font-semibold">${entry.payload.studentName}</span>
+            <span class="text-slate-500">· ${entry.status} · Keywords: ${entry.payload.keywordSummary}</span>
+          </div>
+          <button type="button" data-load-submission="${idx}" class="rounded-md bg-indigo-600 text-white px-2.5 py-1 text-xs font-semibold">Load Answers</button>
+        </div>
+      `).join('');
+    }
+
+    async function sendExamAutomatically() {
+      const teacherEmail = document.getElementById('student-teacher-email').value.trim();
+      if (!teacherEmail || !teacherEmail.includes('@')) {
+        showBanner('Please enter a valid teacher email address.');
+        return;
+      }
+      const cfg = getDispatchConfig();
+      const payload = buildSubmissionPayload(
+        teacherEmail,
+        document.getElementById('submit-student-name').value,
+        document.getElementById('submit-student-notes').value
+      );
+      const endpoint = (cfg.endpointUrl || `https://formsubmit.co/ajax/${encodeURIComponent(teacherEmail)}`).trim();
+      const statusEl = document.getElementById('p2-dispatch-status');
+      const badgeEl = document.getElementById('p2-last-dispatch');
+      const queue = loadJSON(SUBMISSIONS_QUEUE_KEY, []);
+
+      try {
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({
+            _subject: `Checkpoint 0096 Submission — ${payload.studentName}`,
+            teacher_email: teacherEmail,
+            student_name: payload.studentName,
+            keyword_summary: payload.keywordSummary,
+            notes: payload.notes,
+            payload_json: JSON.stringify(payload)
+          })
+        });
+        const statusText = res.ok ? 'Sent automatically' : `Queued (HTTP ${res.status})`;
+        queue.unshift({ status: statusText, payload });
+        saveJSON(SUBMISSIONS_QUEUE_KEY, queue.slice(0, 25));
+        renderSubmissionsQueue();
+        if (badgeEl) badgeEl.textContent = statusText;
+        if (statusEl) statusEl.textContent = res.ok
+          ? `Submission sent to ${teacherEmail} and recorded locally.`
+          : `Endpoint returned HTTP ${res.status}; saved to local queue for Teacher Mode.`;
+        showBanner(statusEl ? statusEl.textContent : statusText);
+      } catch {
+        queue.unshift({ status: 'Queued offline', payload });
+        saveJSON(SUBMISSIONS_QUEUE_KEY, queue.slice(0, 25));
+        renderSubmissionsQueue();
+        if (badgeEl) badgeEl.textContent = 'Queued offline';
+        if (statusEl) statusEl.textContent = 'Network request blocked or offline; saved to local queue. Use mailto: or report download as fallback.';
+        showBanner('Saved to local submission queue (offline or CORS blocked).');
+      }
+    }
+
+    function triggerDownload(filename, content, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function buildHtmlReport(payload) {
+      const rows = payload.questions.map(q =>
+        `<tr><td>${escapeHtml(q.paper)}</td><td>Q${q.number}</td><td>${renderLatexText(q.answer || '—')}</td><td>${q.stylusStrokes}</td></tr>`
+      ).join('');
+      return `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${escapeHtml(payload.studentName)} - 0096</title><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" /></head><body><h1>${escapeHtml(payload.studentName)}</h1><p>Submitted: ${escapeHtml(payload.submittedAt)}</p><table border="1" cellpadding="6"><tr><th>Paper</th><th>Q</th><th>Answer</th><th>Strokes</th></tr>${rows}</table></body></html>`;
+    }
+
+    function getDispatchConfig() {
+      return loadJSON(DISPATCH_CFG_KEY, {
+        teacherEmail: '',
+        endpointUrl: ''
+      });
+    }
+
+    function applyThemeMode(mode) {
+      const normalized = mode === 'dark' ? 'dark' : 'light';
+      const isDark = normalized === 'dark';
+      document.documentElement.classList.toggle('dark', isDark);
+      document.documentElement.style.colorScheme = normalized;
+      const btn = document.getElementById('btn-theme-mode');
+      if (btn) {
+        btn.setAttribute('aria-pressed', String(isDark));
+        btn.textContent = isDark ? 'Theme: Dark' : 'Theme: Light';
+      }
+      try {
+        localStorage.setItem(THEME_KEY, normalized);
+      } catch {
+        // Ignore storage errors in restricted environments
+      }
+      // Redraw stylus canvases so ink adapts to light/dark theme contrast
+      if (typeof EXAM_DATA !== 'undefined' && typeof redrawCanvas === 'function') {
+        [...EXAM_DATA.paper1, ...EXAM_DATA.paper2].forEach(q => redrawCanvas(q.id));
+      }
+    }
+
+    function redrawCanvas(qid) {
+      const canvas = document.getElementById(`canvas-${qid}`);
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      const targetW = Math.max(1, Math.floor(rect.width * dpr));
+      const targetH = Math.max(1, Math.floor(rect.height * dpr));
+      if (canvas.width !== targetW || canvas.height !== targetH) {
+        canvas.width = targetW;
+        canvas.height = targetH;
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, rect.width, rect.height);
+
+      const isDark = document.documentElement.classList.contains('dark');
+
+      // Solid canvas background so light mode has crisp white cells and dark mode stays dark
+      ctx.save();
+      ctx.fillStyle = isDark ? '#020617' : '#ffffff';
+      ctx.fillRect(0, 0, rect.width, rect.height);
+      ctx.restore();
+
+      // Subtle ruled grid for working out
+      ctx.save();
+      ctx.strokeStyle = isDark ? 'rgba(148, 163, 184, 0.16)' : 'rgba(100, 116, 139, 0.22)';
+      ctx.lineWidth = 1;
+      for (let x = 0; x < rect.width; x += 24) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, rect.height); ctx.stroke();
+      }
+      for (let y = 0; y < rect.height; y += 24) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(rect.width, y); ctx.stroke();
+      }
+      ctx.restore();
+
+      const strokes = canvasStrokes[qid] || [];
+      for (const stroke of strokes) {
+        if (!stroke.points || stroke.points.length === 0) continue;
+        // Keep ink contrast identical for stylus, touch, and mouse across themes
+        const inkColor = isDark ? '#ffffff' : '#0f172a';
+        ctx.save();
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.globalCompositeOperation = stroke.mode === 'eraser' ? 'destination-out' : 'source-over';
+        ctx.strokeStyle = stroke.mode === 'eraser' ? 'rgba(0,0,0,1)' : inkColor;
+        ctx.lineWidth = stroke.size || 2.5;
+        ctx.beginPath();
+        ctx.moveTo(stroke.points[0].x, stroke.points[0].y);
+        for (let i = 1; i < stroke.points.length; i++) {
+          ctx.lineTo(stroke.points[i].x, stroke.points[i].y);
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    /**
+     * Renders a static preview data URL of a question's stylus canvas for Teacher Mode.
+     */
+    function getStylusPreviewDataUrl(qid) {
+      const strokes = canvasStrokes[qid] || [];
+      if (!strokes.length) return '';
+      const liveCanvas = document.getElementById(`canvas-${qid}`);
+      if (liveCanvas && liveCanvas.width > 0 && liveCanvas.height > 0) {
+        try {
+          return liveCanvas.toDataURL('image/png');
+        } catch {
+          // Fall back to offscreen rendering below
+        }
+      }
+      try {
+        const off = document.createElement('canvas');
+        off.width = 480;
+        off.height = 140;
+        const ctx = off.getContext('2d');
+        const isDark = document.documentElement.classList.contains('dark');
+        ctx.fillStyle = isDark ? '#020617' : '#ffffff';
+        ctx.fillRect(0, 0, off.width, off.height);
+        for (const stroke of strokes) {
+          if (!stroke.points || stroke.points.length === 0) continue;
+          ctx.save();
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          ctx.globalCompositeOperation = stroke.mode === 'eraser' ? 'destination-out' : 'source-over';
+          ctx.strokeStyle = stroke.mode === 'eraser' ? 'rgba(0,0,0,1)' : (isDark ? '#ffffff' : '#0f172a');
+          ctx.lineWidth = stroke.size || 2.5;
+          ctx.beginPath();
+          ctx.moveTo(stroke.points[0].x, stroke.points[0].y);
+          for (let i = 1; i < stroke.points.length; i++) {
+            ctx.lineTo(stroke.points[i].x, stroke.points[i].y);
+          }
+          ctx.stroke();
+          ctx.restore();
+        }
+        return off.toDataURL('image/png');
+      } catch {
+        return '';
+      }
+    }
+
+    function bindCanvasEvents(qid) {
+      const canvas = document.getElementById(`canvas-${qid}`);
+      if (!canvas) return;
+      canvasTools[qid] = canvasTools[qid] || { mode: 'pen', penOnly: true, size: 2.5 };
+      canvasStrokes[qid] = canvasStrokes[qid] || [];
+
+      let activePointerId = null;
+      let currentStroke = null;
+
+      const getPos = (e) => {
+        const r = canvas.getBoundingClientRect();
+        return { x: e.clientX - r.left, y: e.clientY - r.top };
+      };
+
+      canvas.addEventListener('pointerdown', (e) => {
+        const tool = canvasTools[qid];
+        // Palm rejection: ignore touch when Stylus-Only mode is enabled, while allowing pen and desktop mouse
+        if (tool.penOnly && e.pointerType === 'touch') {
+          showBanner('Stylus Only is active: touch input is blocked for palm rejection. Switch to Pen + Touch to draw with a finger.');
+          return;
+        }
+        e.preventDefault();
+        canvas.setPointerCapture(e.pointerId);
+        activePointerId = e.pointerId;
+        const pressureBoost = e.pointerType === 'pen' && e.pressure > 0 ? (0.7 + e.pressure) : 1;
+        const size = Math.max(1.5, tool.size * pressureBoost);
+        const isDark = document.documentElement.classList.contains('dark');
+        const inkColor = isDark ? '#ffffff' : '#0f172a';
+        currentStroke = {
+          mode: tool.mode,
+          pointerType: e.pointerType,
+          inkColor,
+          size,
+          points: [getPos(e)]
+        };
+        canvasStrokes[qid].push(currentStroke);
+        redrawCanvas(qid);
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        if (activePointerId !== e.pointerId || !currentStroke) return;
+        e.preventDefault();
+        currentStroke.points.push(getPos(e));
+        redrawCanvas(qid);
+      });
+
+      const endStroke = (e) => {
+        if (activePointerId !== e.pointerId) return;
+        activePointerId = null;
+        currentStroke = null;
+        saveJSON(CANVAS_KEY, canvasStrokes);
+      };
+
+      canvas.addEventListener('pointerup', endStroke);
+      canvas.addEventListener('pointercancel', endStroke);
+    }
+
+    function renderQuestions(containerId, items) {
+      const container = document.getElementById(containerId);
+      const saved = loadJSON(STORAGE_KEY, {});
+
+      container.innerHTML = items.map(q => `
+        <article class="rounded-xl border border-slate-200 dark:border-slate-800 p-4 sm:p-5 bg-slate-50/60 dark:bg-slate-950/40 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-xs font-bold">
+                ${q.num}
+              </span>
+              <span class="text-xs font-medium text-slate-500 dark:text-slate-400">${q.source}</span>
+            </div>
+            <span class="rounded-full bg-indigo-50 dark:bg-indigo-950/70 border border-indigo-200 dark:border-indigo-800 px-2.5 py-0.5 text-xs font-semibold text-indigo-700 dark:text-indigo-300">
+              [${q.marks}]
+            </span>
+          </div>
+          <p data-latex="${q.prompt.replace(/"/g, '&quot;')}" class="text-sm sm:text-base leading-relaxed">${renderLatexText(q.prompt)}</p>
+          <input
+            data-answer="${q.id}"
+            type="text"
+            value="${(saved[q.id] || '').replace(/"/g, '&quot;')}"
+            placeholder="${q.placeholder}"
+            class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          />
+
+          <!-- Stylus working canvas -->
+          <div class="no-print rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-2.5 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span class="font-semibold text-slate-600 dark:text-slate-300">Stylus Working Pad (Palm Rejection ON)</span>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button type="button" data-canvas-tool="${q.id}" data-tool="pen" class="rounded-lg border border-slate-300 dark:border-slate-700 px-2.5 py-1 font-medium">Pen</button>
+                <button type="button" data-canvas-tool="${q.id}" data-tool="eraser" class="rounded-lg border border-slate-300 dark:border-slate-700 px-2.5 py-1 font-medium">Eraser</button>
+                <button type="button" data-canvas-palm="${q.id}" class="rounded-lg border border-indigo-300 dark:border-indigo-700 px-2.5 py-1 font-medium text-indigo-700 dark:text-indigo-300">Stylus Only</button>
+                <button type="button" data-canvas-undo="${q.id}" class="rounded-lg border border-slate-300 dark:border-slate-700 px-2.5 py-1 font-medium">Undo</button>
+                <button type="button" data-canvas-clear="${q.id}" class="rounded-lg border border-rose-300 dark:border-rose-700 px-2.5 py-1 font-medium text-rose-700 dark:text-rose-300">Clear</button>
+              </div>
+            </div>
+            <canvas id="canvas-${q.id}" class="stylus-canvas rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950"></canvas>
+          </div>
+        </article>
+      `).join('');
+
+      items.forEach(q => {
+        bindCanvasEvents(q.id);
+        redrawCanvas(q.id);
+      });
+    }
+
+    function updateTeacherTotals() {
+      const scores = loadJSON(SCORES_KEY, {});
+      const sumPaper = (items) => items.reduce((acc, q) => {
+        const raw = Number(scores[q.id]);
+        if (!Number.isFinite(raw) || raw <= 0) return acc;
+        return acc + Math.min(q.marks, Math.max(0, raw));
+      }, 0);
+      const p1 = sumPaper(EXAM_DATA.paper1);
+      const p2 = sumPaper(EXAM_DATA.paper2);
+      const totalEl = document.getElementById('teacher-total-score');
+      const breakdownEl = document.getElementById('teacher-breakdown-score');
+      if (totalEl) totalEl.textContent = `${p1 + p2} / 80`;
+      if (breakdownEl) breakdownEl.textContent = `Paper 1: ${p1}/40 · Paper 2: ${p2}/40`;
+    }
+
+    /**
+     * Counts filled answer and candidate fields and updates the status bar.
+     */
+    function updateCompletionCounter() {
+      const saved = loadJSON(STORAGE_KEY, {});
+      const filled = Object.values(saved).filter(v => String(v || '').trim() !== '').length;
+      const el = document.getElementById('completion-status');
+      if (el) el.textContent = `Filled fields: ${filled}`;
+    }
+
+    /**
+     * Synchronizes the timer display, active paper metadata, and button labels.
+     */
+    function syncTimerUI() {
+      const key = activeTab === 'paper2' ? 'paper2' : 'paper1';
+      const t = timers[key];
+      const mins = String(Math.floor(t.remaining / 60)).padStart(2, '0');
+      const secs = String(t.remaining % 60).padStart(2, '0');
+      const displayEl = document.getElementById('timer-display');
+      const toggleEl = document.getElementById('timer-toggle');
+      const badgeEl = document.getElementById('active-paper-badge');
+      const titleEl = document.getElementById('active-paper-title');
+      const ruleEl = document.getElementById('active-paper-rule');
+
+      if (displayEl) displayEl.textContent = `${mins}:${secs}`;
+      if (toggleEl) toggleEl.textContent = t.running ? 'Pause' : 'Start';
+      if (badgeEl) {
+        badgeEl.textContent = key === 'paper2' ? 'PAPER 2 · CALCULATOR' : 'PAPER 1 · NON-CALCULATOR';
+      }
+      if (titleEl) {
+        titleEl.textContent = key === 'paper2'
+          ? `Paper 2 Exam Timer (${mins}:${secs})`
+          : `Paper 1 Exam Timer (${mins}:${secs})`;
+      }
+      if (ruleEl) {
+        ruleEl.textContent = key === 'paper2'
+          ? 'Calculators are permitted. Submit Paper 2 when finished.'
+          : 'Calculators are not permitted. Submit Paper 1 to unlock Paper 2.';
+      }
+    }
+
+    /**
+     * Renders the PIN-gated teacher grading cards, answer previews, and mark inputs.
+     */
+    function renderMarkScheme() {
+      const container = document.getElementById('markscheme-content');
+      if (!container) return;
+      const answers = loadJSON(STORAGE_KEY, {});
+      const scores = loadJSON(SCORES_KEY, {});
+      const candidateName = (answers.p1_candidate || '').trim();
+      const candidateCentre = (answers.p1_centre || '').trim();
+      const allItems = [...EXAM_DATA.paper1, ...EXAM_DATA.paper2];
+      const answeredCount = allItems.filter(q => String(answers[q.id] || '').trim() !== '').length;
+      const drawnCount = allItems.filter(q => (canvasStrokes[q.id] || []).length > 0).length;
+
+      const renderPaperColumn = (title, items) => `
+        <div class="space-y-3">
+          <h3 class="text-base font-bold border-b border-slate-200 dark:border-slate-800 pb-2">${escapeHtml(title)}</h3>
+          ${items.map(q => {
+            const studentAns = String(answers[q.id] || '').trim();
+            const strokeCount = (canvasStrokes[q.id] || []).length;
+            const currentScore = scores[q.id] !== undefined ? scores[q.id] : '';
+            const previewUrl = strokeCount > 0 ? getStylusPreviewDataUrl(q.id) : '';
+            const hasAnswer = studentAns !== '';
+            return `
+              <div class="rounded-xl border border-slate-200 dark:border-slate-800 p-3.5 bg-slate-50/70 dark:bg-slate-950/40 space-y-2">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex items-center gap-2">
+                    <span class="text-xs font-bold">Q${q.num} <span class="font-normal text-slate-500">(${q.marks}m · ${strokeCount} strokes)</span></span>
+                    <span class="rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+                      hasAnswer
+                        ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/80 dark:text-emerald-300'
+                        : strokeCount > 0
+                          ? 'bg-indigo-100 text-indigo-800 dark:bg-indigo-950/80 dark:text-indigo-300'
+                          : 'bg-slate-200 text-slate-600 dark:bg-slate-800 dark:text-slate-400'
+                    }">
+                      ${hasAnswer ? 'Answered' : strokeCount > 0 ? 'Stylus only' : 'No answer'}
+                    </span>
+                  </div>
+                  <label class="flex items-center gap-1.5 text-xs font-semibold">
+                    <span>Marks:</span>
+                    <input
+                      data-score="${q.id}"
+                      type="number"
+                      min="0"
+                      max="${q.marks}"
+                      step="0.5"
+                      value="${escapeHtml(String(currentScore))}"
+                      class="w-16 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1 text-right font-mono"
+                    />
+                  </label>
+                </div>
+                <div class="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 text-xs">
+                  <span class="font-semibold text-slate-500 dark:text-slate-400">Student response:</span>
+                  <span class="ml-1 font-medium text-slate-900 dark:text-slate-100">${hasAnswer ? escapeHtml(studentAns) : 'No typed answer entered'}</span>
+                </div>
+                ${previewUrl ? `
+                  <div class="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 p-2">
+                    <p class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">Stylus working:</p>
+                    <img src="${previewUrl}" alt="Stylus working for Q${q.num}" class="w-full max-h-36 object-contain rounded" />
+                  </div>
+                ` : ''}
+                <p data-latex="${escapeHtml(q.answerKey)}" class="text-xs text-emerald-700 dark:text-emerald-300">${renderLatexText(q.answerKey)}</p>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+
+      const candidateSummary = `
+        <div class="lg:col-span-2 rounded-xl border border-indigo-200 dark:border-indigo-900/70 bg-indigo-50/60 dark:bg-indigo-950/30 px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div>
+            <span class="font-semibold text-slate-700 dark:text-slate-200">Candidate:</span>
+            <span class="ml-1 font-bold text-slate-900 dark:text-white">${escapeHtml(candidateName || 'Not entered')}</span>
+            ${candidateCentre ? `<span class="ml-2 text-slate-500 dark:text-slate-400">(${escapeHtml(candidateCentre)})</span>` : ''}
+          </div>
+          <div class="flex flex-wrap items-center gap-3 font-semibold text-indigo-700 dark:text-indigo-300">
+            <span>Typed answers: ${answeredCount} / ${allItems.length}</span>
+            <span>Stylus workings: ${drawnCount} / ${allItems.length}</span>
+          </div>
+        </div>
+      `;
+
+      container.innerHTML =
+        candidateSummary +
+        renderPaperColumn('Paper 1 · Non-Calculator (/40)', EXAM_DATA.paper1) +
+        renderPaperColumn('Paper 2 · Calculator (/40)', EXAM_DATA.paper2);
+
+      renderAllLatex(container);
+      updateTeacherTotals();
+    }
+
+    function collectAndSaveTeacherMarks(showFeedback = false) {
+      const scores = loadJSON(SCORES_KEY, {});
+      document.querySelectorAll('[data-score]').forEach(input => {
+        const qid = input.dataset.score;
+        const maxMark = Number(input.max) || 99;
+        const trimmed = input.value.trim();
+        if (trimmed === '') {
+          delete scores[qid];
+          return;
+        }
+        const clamped = Math.min(maxMark, Math.max(0, Number(trimmed)));
+        if (Number.isFinite(clamped)) {
+          scores[qid] = clamped;
+          input.value = String(clamped);
+        }
+      });
+      saveJSON(SCORES_KEY, scores);
+      updateTeacherTotals();
+      if (showFeedback) {
+        showBanner('Teacher marks saved.');
+      }
+    }
+
+    function switchTab(tab) {
+      const state = getExamState();
+      if (tab === 'paper2' && !state.p1Submitted && !teacherUnlocked) {
+        showBanner('Paper 2 is locked until Paper 1 is submitted.');
+        return;
+      }
+      if (tab === 'markscheme' && !teacherUnlocked) {
+        openPinModal();
+        return;
+      }
+
+      activeTab = tab;
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const isActive = btn.dataset.tab === tab;
+        if (btn.dataset.tab === 'markscheme') {
+          btn.className = isActive
+            ? 'tab-btn rounded-xl px-4 py-2 text-sm font-semibold transition bg-emerald-700 text-white shadow-sm'
+            : 'tab-btn rounded-xl px-4 py-2 text-sm font-semibold transition bg-emerald-600 text-white hover:bg-emerald-500';
+        } else {
+          btn.className = isActive
+            ? 'tab-btn rounded-xl px-4 py-2 text-sm font-semibold transition bg-indigo-600 text-white shadow-sm'
+            : 'tab-btn rounded-xl px-4 py-2 text-sm font-semibold transition bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700';
+        }
+      });
+
+      document.getElementById('view-paper1').classList.toggle('hidden', tab !== 'paper1');
+      document.getElementById('view-paper2').classList.toggle('hidden', tab !== 'paper2');
+      document.getElementById('view-markscheme').classList.toggle('hidden', tab !== 'markscheme');
+      document.getElementById('timer-panel').classList.toggle('hidden', tab === 'markscheme');
+      const calcTopBtn = document.getElementById('btn-toggle-calc');
+      if (calcTopBtn) calcTopBtn.classList.toggle('hidden', tab !== 'paper2');
+      if (tab !== 'paper2' && typeof setCalculatorOpen === 'function') {
+        setCalculatorOpen(false);
+      }
+
+      syncLocksUI();
+      syncTimerUI();
+      if (tab === 'markscheme') renderMarkScheme();
+      if (tab === 'paper2') {
+        EXAM_DATA.paper2.forEach(q => redrawCanvas(q.id));
+      }
+    }
+
+    function openPinModal() {
+      document.getElementById('pin-input').value = '';
+      document.getElementById('pin-error').classList.add('hidden');
+      document.getElementById('pin-modal').classList.remove('hidden');
+      document.getElementById('pin-input').focus();
+    }
+
+    function closePinModal() {
+      document.getElementById('pin-modal').classList.add('hidden');
+    }
+
+    function toggleTimer() {
+      const key = activeTab === 'paper2' ? 'paper2' : 'paper1';
+      const t = timers[key];
+      if (t.running) {
+        clearInterval(t.intervalId);
+        t.running = false;
+      } else {
+        t.running = true;
+        t.intervalId = setInterval(() => {
+          if (t.remaining > 0) {
+            t.remaining--;
+            syncTimerUI();
+          } else {
+            clearInterval(t.intervalId);
+            t.running = false;
+            syncTimerUI();
+          }
+        }, 1000);
+      }
+      syncTimerUI();
+    }
+
+    function resetTimer() {
+      const key = activeTab === 'paper2' ? 'paper2' : 'paper1';
+      const t = timers[key];
+      clearInterval(t.intervalId);
+      t.running = false;
+      t.remaining = DURATION_SECONDS;
+      syncTimerUI();
+    }
+
+    function runAutoCheck() {
+      const saved = loadJSON(STORAGE_KEY, {});
+      const allItems = [...EXAM_DATA.paper1, ...EXAM_DATA.paper2];
+      let matched = 0;
+      allItems.forEach(q => {
+        const val = (saved[q.id] || '').toLowerCase();
+        if (!val) return;
+        if (q.accepted.some(token => val.includes(token.toLowerCase()))) matched++;
+      });
+      document.getElementById('auto-score-badge').textContent = `Keyword matches: ${matched} / ${allItems.length} questions`;
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      Object.assign(canvasStrokes, loadJSON(CANVAS_KEY, {}));
+      const savedTheme = localStorage.getItem(THEME_KEY);
+      const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      applyThemeMode(savedTheme || (prefersDark ? 'dark' : 'light'));
+      renderQuestions('paper1-questions', EXAM_DATA.paper1);
+      renderQuestions('paper2-questions', EXAM_DATA.paper2);
+      renderAllLatex();
+      syncLocksUI();
+      syncDispatchInputs();
+      renderSubmissionsQueue();
+      updateCompletionCounter();
+      syncTimerUI();
+
+      document.getElementById('btn-theme-mode').addEventListener('click', () => {
+        const next = document.documentElement.classList.contains('dark') ? 'light' : 'dark';
+        applyThemeMode(next);
+        showBanner(next === 'dark' ? 'Dark mode enabled.' : 'Light mode enabled.');
+      });
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      document.getElementById('btn-teacher-mode').addEventListener('click', () => {
+        if (teacherUnlocked) {
+          switchTab('markscheme');
+        } else {
+          openPinModal();
+        }
+      });
+
+      document.getElementById('btn-pin-cancel').addEventListener('click', closePinModal);
+      document.getElementById('btn-pin-submit').addEventListener('click', () => {
+        const entered = document.getElementById('pin-input').value.trim();
+        if (entered === getTeacherPin()) {
+          teacherUnlocked = true;
+          closePinModal();
+          syncLocksUI();
+          switchTab('markscheme');
+          showBanner('Teacher Mode unlocked.');
+        } else {
+          document.getElementById('pin-error').classList.remove('hidden');
+        }
+      });
+
+      document.getElementById('btn-lock-teacher').addEventListener('click', () => {
+        collectAndSaveTeacherMarks(false);
+        teacherUnlocked = false;
+        syncLocksUI();
+        switchTab('paper1');
+        showBanner('Teacher Mode locked. Mark scheme hidden from students.');
+      });
+
+      document.getElementById('btn-save-marks').addEventListener('click', () => {
+        collectAndSaveTeacherMarks(true);
+      });
+
+      document.addEventListener('input', event => {
+        const answerInput = event.target.closest('[data-answer]');
+        if (answerInput) {
+          const key = answerInput.dataset.answer;
+          const saved = loadJSON(STORAGE_KEY, {});
+          saved[key] = answerInput.value;
+          saveJSON(STORAGE_KEY, saved);
+          updateCompletionCounter();
+          return;
+        }
+
+        const scoreInput = event.target.closest('[data-score]');
+        if (!scoreInput) return;
+        const qid = scoreInput.dataset.score;
+        const maxMark = Number(scoreInput.max) || 99;
+        const scores = loadJSON(SCORES_KEY, {});
+        const trimmed = scoreInput.value.trim();
+        if (trimmed === '') {
+          delete scores[qid];
+        } else {
+          const val = Number(trimmed);
+          if (Number.isFinite(val)) {
+            scores[qid] = Math.min(maxMark, Math.max(0, val));
+          }
+        }
+        saveJSON(SCORES_KEY, scores);
+        updateTeacherTotals();
+      });
+
+      document.getElementById('btn-save-pin').addEventListener('click', () => {
+        const nextPin = document.getElementById('new-pin-input').value.trim();
+        if (nextPin.length < 4) {
+          showBanner('Please enter a PIN of at least 4 characters.');
+          return;
+        }
+        localStorage.setItem(PIN_KEY, nextPin);
+        document.getElementById('new-pin-input').value = '';
+        showBanner('Teacher PIN updated.');
+      });
+
+      document.getElementById('btn-submit-p1').addEventListener('click', () => {
+        const state = getExamState();
+        state.p1Submitted = true;
+        setExamState(state);
+        showBanner('Paper 1 submitted. Paper 2 is now unlocked.');
+        switchTab('paper2');
+      });
+
+      document.getElementById('btn-go-p1').addEventListener('click', () => switchTab('paper1'));
+
+      // Paper 2 Calculator logic
+      let calcLastResult = '';
+      const calcHistory = [];
+
+      function setCalculatorOpen(open) {
+        const panel = document.getElementById('p2-calculator-panel');
+        const workspace = document.getElementById('p2-workspace');
+        const btn = document.getElementById('btn-toggle-calc');
+        if (!panel || !btn) return;
+        panel.classList.toggle('hidden', !open);
+        if (workspace) {
+          workspace.classList.toggle('lg:grid-cols-[minmax(0,1fr)_340px]', open);
+        }
+        btn.setAttribute('aria-expanded', String(open));
+        btn.textContent = open ? 'Calculator: Hide' : 'Calculator';
+        EXAM_DATA.paper2.forEach(q => redrawCanvas(q.id));
+      }
+
+      function appendCalcHistory(expr, result) {
+        calcHistory.unshift({ expr, result });
+        if (calcHistory.length > 15) calcHistory.pop();
+        const list = document.getElementById('calc-history');
+        if (!list) return;
+        list.innerHTML = calcHistory.map((item, idx) =>
+          `<li><button type="button" data-calc-history="${idx}" class="w-full text-left rounded px-1.5 py-1 hover:bg-slate-100 dark:hover:bg-slate-800 truncate">${escapeHtml(item.expr)} = <strong>${escapeHtml(item.result)}</strong></button></li>`
+        ).join('');
+      }
+
+      function evaluateCalculatorExpression(rawExpr) {
+        const cleaned = String(rawExpr || '')
+          .replace(/×/g, '*')
+          .replace(/÷/g, '/')
+          .replace(/−/g, '-')
+          .replace(/(\d+(?:\.\d+)?)%/g, '($1/100)')
+          .trim();
+        if (!cleaned) return '';
+        if (!/^[0-9+\-*/().\s]+$/.test(cleaned)) {
+          throw new Error('Invalid characters');
+        }
+        // Safe arithmetic evaluation via Function after strict character allow-listing
+        const value = Function(`"use strict"; return (${cleaned});`)();
+        if (typeof value !== 'number' || !Number.isFinite(value)) {
+          throw new Error('Math error');
+        }
+        return String(Math.round(value * 1e10) / 1e10);
+      }
+
+      document.getElementById('btn-toggle-calc').addEventListener('click', () => {
+        const panel = document.getElementById('p2-calculator-panel');
+        const isOpen = panel && !panel.classList.contains('hidden');
+        setCalculatorOpen(!isOpen);
+      });
+
+      document.getElementById('calc-close').addEventListener('click', () => setCalculatorOpen(false));
+
+      document.getElementById('calc-clear-history').addEventListener('click', () => {
+        calcHistory.length = 0;
+        const list = document.getElementById('calc-history');
+        if (list) list.innerHTML = '<li class="text-slate-400">No calculations yet.</li>';
+      });
+
+      document.getElementById('calc-copy-result').addEventListener('click', () => {
+        const display = document.getElementById('calc-display');
+        const text = calcLastResult || (display ? display.value.trim() : '');
+        if (!text) return;
+        const temp = document.createElement('textarea');
+        temp.value = text;
+        document.body.appendChild(temp);
+        temp.select();
+        try {
+          document.execCommand('copy');
+          showBanner(`Copied calculator result: ${text}`);
+        } finally {
+          temp.remove();
+        }
+      });
+
+      document.getElementById('calc-keypad').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-calc]');
+        if (!btn) return;
+        const key = btn.dataset.calc;
+        const display = document.getElementById('calc-display');
+        if (!display) return;
+
+        if (key === 'C') {
+          display.value = '';
+          calcLastResult = '';
+          return;
+        }
+        if (key === 'CE') {
+          display.value = display.value.slice(0, -1);
+          return;
+        }
+        if (key === '±') {
+          const cur = display.value.trim();
+          if (!cur) return;
+          display.value = cur.startsWith('-') ? cur.slice(1) : `-${cur}`;
+          return;
+        }
+        if (key === '^2') {
+          try {
+            const val = evaluateCalculatorExpression(display.value || '0');
+            const squared = String(Math.round((Number(val) ** 2) * 1e10) / 1e10);
+            appendCalcHistory(`(${display.value || val})²`, squared);
+            display.value = squared;
+            calcLastResult = squared;
+          } catch {
+            showBanner('Calculator error: invalid expression.');
+          }
+          return;
+        }
+        if (key === 'sqrt') {
+          try {
+            const val = Number(evaluateCalculatorExpression(display.value || '0'));
+            if (val < 0) throw new Error('Negative');
+            const root = String(Math.round(Math.sqrt(val) * 1e10) / 1e10);
+            appendCalcHistory(`√(${val})`, root);
+            display.value = root;
+            calcLastResult = root;
+          } catch {
+            showBanner('Calculator error: cannot take square root.');
+          }
+          return;
+        }
+        if (key === '=') {
+          const expr = display.value.trim();
+          if (!expr) return;
+          try {
+            const result = evaluateCalculatorExpression(expr);
+            appendCalcHistory(expr, result);
+            display.value = result;
+            calcLastResult = result;
+          } catch {
+            showBanner('Calculator error: check your expression.');
+          }
+          return;
+        }
+
+        display.value += key;
+      });
+
+      document.getElementById('calc-history').addEventListener('click', (e) => {
+        const itemBtn = e.target.closest('[data-calc-history]');
+        if (!itemBtn) return;
+        const item = calcHistory[Number(itemBtn.dataset.calcHistory)];
+        const display = document.getElementById('calc-display');
+        if (item && display) {
+          display.value = item.result;
+          calcLastResult = item.result;
+        }
+      });
+
+      document.getElementById('calc-display').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          document.querySelector('[data-calc="="]')?.click();
+        }
+      });
+
+      document.getElementById('btn-submit-p2').addEventListener('click', () => {
+        const state = getExamState();
+        state.p2Submitted = true;
+        setExamState(state);
+        document.getElementById('student-teacher-email').focus();
+        showBanner('Paper 2 marked as submitted. Enter the teacher email below to send automatically.');
+      });
+
+      document.getElementById('btn-send-to-teacher').addEventListener('click', sendExamAutomatically);
+
+      document.getElementById('btn-mailto-teacher').addEventListener('click', () => {
+        const teacherEmail = document.getElementById('student-teacher-email').value.trim();
+        if (!teacherEmail || !teacherEmail.includes('@')) {
+          showBanner('Enter a teacher email address to open a mail draft.');
+          return;
+        }
+        const payload = buildSubmissionPayload(
+          teacherEmail,
+          document.getElementById('submit-student-name').value,
+          document.getElementById('submit-student-notes').value
+        );
+        const subject = encodeURIComponent(`Checkpoint 0096 Submission — ${payload.studentName}`);
+        const body = encodeURIComponent(
+          `Student: ${payload.studentName}\nSubmitted: ${payload.submittedAt}\nKeywords: ${payload.keywordSummary}\nNotes: ${payload.notes || 'None'}\n\nSummary:\n` +
+          payload.questions.map(q => `${q.paper} Q${q.number}: ${q.answer || '—'} (stylus: ${q.stylusStrokes})`).join('\n')
+        );
+        window.location.href = `mailto:${encodeURIComponent(teacherEmail)}?subject=${subject}&body=${body}`;
+      });
+
+      document.getElementById('btn-download-json').addEventListener('click', () => {
+        const teacherEmail = document.getElementById('student-teacher-email').value.trim() || 'teacher@school.edu';
+        const payload = buildSubmissionPayload(
+          teacherEmail,
+          document.getElementById('submit-student-name').value,
+          document.getElementById('submit-student-notes').value
+        );
+        triggerDownload(`checkpoint-0096-${payload.studentName.replace(/\s+/g, '-').toLowerCase()}.json`, JSON.stringify(payload, null, 2), 'application/json');
+      });
+
+      document.getElementById('btn-download-html').addEventListener('click', () => {
+        const teacherEmail = document.getElementById('student-teacher-email').value.trim() || 'teacher@school.edu';
+        const payload = buildSubmissionPayload(
+          teacherEmail,
+          document.getElementById('submit-student-name').value,
+          document.getElementById('submit-student-notes').value
+        );
+        triggerDownload(`checkpoint-0096-${payload.studentName.replace(/\s+/g, '-').toLowerCase()}.html`, buildHtmlReport(payload), 'text/html');
+      });
+
+      document.getElementById('btn-save-dispatch-cfg').addEventListener('click', () => {
+        const teacherEmail = document.getElementById('teacher-default-email').value.trim();
+        const endpointUrl = document.getElementById('teacher-endpoint-url').value.trim();
+        saveDispatchConfig({ teacherEmail, endpointUrl });
+        showBanner('Teacher email and automated endpoint saved.');
+      });
+
+      document.getElementById('btn-clear-queue').addEventListener('click', () => {
+        localStorage.removeItem(SUBMISSIONS_QUEUE_KEY);
+        renderSubmissionsQueue();
+        showBanner('Submission queue cleared.');
+      });
+
+      document.addEventListener('click', event => {
+        const loadBtn = event.target.closest('[data-load-submission]');
+        if (loadBtn) {
+          const queue = loadJSON(SUBMISSIONS_QUEUE_KEY, []);
+          const entry = queue[Number(loadBtn.dataset.loadSubmission)];
+          if (!entry) return;
+          const saved = loadJSON(STORAGE_KEY, {});
+          entry.payload.questions.forEach(q => {
+            saved[q.id] = q.answer || '';
+          });
+          saveJSON(STORAGE_KEY, saved);
+          renderQuestions('paper1-questions', EXAM_DATA.paper1);
+          renderQuestions('paper2-questions', EXAM_DATA.paper2);
+          renderMarkScheme();
+          showBanner(`Loaded answers from ${entry.payload.studentName}'s submission.`);
+        }
+      });
+
+      document.addEventListener('click', event => {
+        const toolBtn = event.target.closest('[data-canvas-tool]');
+        if (toolBtn) {
+          const qid = toolBtn.dataset.canvasTool;
+          canvasTools[qid].mode = toolBtn.dataset.tool;
+          return;
+        }
+        const palmBtn = event.target.closest('[data-canvas-palm]');
+        if (palmBtn) {
+          const qid = palmBtn.dataset.canvasPalm;
+          canvasTools[qid].penOnly = !canvasTools[qid].penOnly;
+          palmBtn.textContent = canvasTools[qid].penOnly ? 'Stylus Only' : 'Pen + Touch';
+          return;
+        }
+        const undoBtn = event.target.closest('[data-canvas-undo]');
+        if (undoBtn) {
+          const qid = undoBtn.dataset.canvasUndo;
+          (canvasStrokes[qid] || []).pop();
+          saveJSON(CANVAS_KEY, canvasStrokes);
+          redrawCanvas(qid);
+          return;
+        }
+        const clearBtn = event.target.closest('[data-canvas-clear]');
+        if (clearBtn) {
+          const qid = clearBtn.dataset.canvasClear;
+          canvasStrokes[qid] = [];
+          saveJSON(CANVAS_KEY, canvasStrokes);
+          redrawCanvas(qid);
+        }
+      });
+
+      window.addEventListener('resize', () => {
+        [...EXAM_DATA.paper1, ...EXAM_DATA.paper2].forEach(q => redrawCanvas(q.id));
+      });
+      window.addEventListener('load', () => renderAllLatex());
+    });
+  </script>
+</body>
+</html>
