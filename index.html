@@ -12,6 +12,8 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -112,6 +114,13 @@
           class="rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-2 text-xs sm:text-sm font-medium hover:bg-slate-50 dark:hover:bg-slate-700 transition"
         >
           Print / PDF
+        </button>
+        <button
+          id="btn-save-pdf"
+          type="button"
+          class="rounded-xl border border-indigo-300 dark:border-indigo-700 bg-indigo-50 dark:bg-indigo-950/60 px-3.5 py-2 text-xs sm:text-sm font-semibold text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 transition"
+        >
+          Save as PDF
         </button>
         <button
           id="btn-clear-answers"
@@ -1187,6 +1196,80 @@
       }
     }
 
+    /**
+     * Normalizes student answers and mark-scheme tokens for exact/near-exact matching.
+     */
+    function normalizeAnswerForMatch(val) {
+      return String(val || '')
+        .toLowerCase()
+        .replace(/[$£€¥%°]/g, '')
+        .replace(/\b(kg|cm|mm|km|m|minutes?|mins?|hours?|hrs?|quadrant|clockwise|true|false|yes|no)\b/g, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    /**
+     * Checks if a student's typed answer matches the mark scheme accepted answers.
+     */
+    function isAnswerMatchingMarkScheme(question, rawAnswer) {
+      const normalized = normalizeAnswerForMatch(rawAnswer);
+      if (!normalized || !Array.isArray(question.accepted)) return false;
+
+      const tokens = normalized.split(/[,;/]+|\band\b/i).map(t => t.trim()).filter(Boolean);
+      const acceptedList = question.accepted.map(a => normalizeAnswerForMatch(a)).filter(Boolean);
+      if (!acceptedList.length) return false;
+
+      // For multi-part questions, require all accepted tokens to appear; for single-part, any exact/token match.
+      if (acceptedList.length > 1) {
+        return acceptedList.every(acc =>
+          normalized === acc ||
+          tokens.includes(acc) ||
+          new RegExp(`(^|[^a-z0-9.])${acc.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}([^a-z0-9.]|$)`).test(normalized)
+        );
+      }
+
+      const target = acceptedList[0];
+      return (
+        normalized === target ||
+        tokens.includes(target) ||
+        new RegExp(`(^|[^a-z0-9.])${target.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}([^a-z0-9.]|$)`).test(normalized)
+      );
+    }
+
+    /**
+     * Automatically awards full marks for questions whose answers match the mark scheme,
+     * without overwriting manual marks already entered by the teacher.
+     */
+    function autoAwardMatchingMarks(forceOverwrite = false) {
+      const answers = loadJSON(STORAGE_KEY, {});
+      const scores = loadJSON(SCORES_KEY, {});
+      const allItems = [...EXAM_DATA.paper1, ...EXAM_DATA.paper2];
+      let matchedCount = 0;
+      let awardedMarks = 0;
+      let totalPossible = 0;
+
+      allItems.forEach(q => {
+        totalPossible += q.marks;
+        const studentAns = answers[q.id];
+        if (isAnswerMatchingMarkScheme(q, studentAns)) {
+          matchedCount++;
+          awardedMarks += q.marks;
+          if (forceOverwrite || scores[q.id] === undefined || scores[q.id] === '') {
+            scores[q.id] = q.marks;
+          }
+        }
+      });
+
+      saveJSON(SCORES_KEY, scores);
+      updateTeacherTotals();
+
+      const badge = document.getElementById('auto-score-badge');
+      if (badge) {
+        badge.textContent = `Auto-matched: ${matchedCount} / ${allItems.length} questions (${awardedMarks} / ${totalPossible} marks)`;
+      }
+      return { matchedCount, totalCount: allItems.length, awardedMarks, totalPossible };
+    }
+
     function syncLocksUI() {
       const state = getExamState();
       const p2Unlocked = Boolean(state.p1Submitted || teacherUnlocked);
@@ -1492,6 +1575,180 @@
       if (!opened) {
         triggerDownload(`checkpoint-0096-${payload.studentName.replace(/\s+/g, '-').toLowerCase()}.html`, buildHtmlReport(payload), 'text/html');
         showBanner('Print dialog is blocked here — downloaded an HTML report you can open and print to PDF.');
+      }
+    }
+
+    /**
+     * Generates and directly downloads a real PDF file containing all typed answers
+     * and crisp white-background stylus workings using jsPDF directly (immune to
+     * dark mode, iframe clipping, and html2canvas blank-page bugs).
+     */
+    function getStylusPdfDataUrl(qid) {
+      const strokes = canvasStrokes[qid] || [];
+      if (!strokes.length) return '';
+      try {
+        const off = document.createElement('canvas');
+        off.width = 720;
+        off.height = 200;
+        const ctx = off.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, off.width, off.height);
+
+        // Light grid for readability on paper
+        ctx.save();
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+        ctx.lineWidth = 1;
+        for (let x = 0; x < off.width; x += 24) {
+          ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, off.height); ctx.stroke();
+        }
+        for (let y = 0; y < off.height; y += 24) {
+          ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(off.width, y); ctx.stroke();
+        }
+        ctx.restore();
+
+        // Scale strokes from live canvas dimensions to high-res PDF canvas
+        const liveCanvas = document.getElementById(`canvas-${qid}`);
+        const rect = liveCanvas ? liveCanvas.getBoundingClientRect() : null;
+        const srcW = rect && rect.width > 0 ? rect.width : 600;
+        const srcH = rect && rect.height > 0 ? rect.height : 180;
+        const scale = Math.min(off.width / srcW, off.height / srcH);
+        const offsetX = (off.width - srcW * scale) / 2;
+        const offsetY = (off.height - srcH * scale) / 2;
+
+        for (const stroke of strokes) {
+          if (!stroke.points || stroke.points.length === 0) continue;
+          ctx.save();
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          ctx.strokeStyle = stroke.mode === 'eraser' ? '#ffffff' : '#0f172a';
+          ctx.lineWidth = Math.max(1.5, (stroke.size || 2.5) * scale);
+          ctx.beginPath();
+          ctx.moveTo(offsetX + stroke.points[0].x * scale, offsetY + stroke.points[0].y * scale);
+          for (let i = 1; i < stroke.points.length; i++) {
+            ctx.lineTo(offsetX + stroke.points[i].x * scale, offsetY + stroke.points[i].y * scale);
+          }
+          ctx.stroke();
+          ctx.restore();
+        }
+        return off.toDataURL('image/png');
+      } catch {
+        return '';
+      }
+    }
+
+    async function saveAnswersAsPdf() {
+      const btn = document.getElementById('btn-save-pdf');
+      const teacherEmail = document.getElementById('student-teacher-email')?.value.trim() || '';
+      const studentName = document.getElementById('submit-student-name')?.value || '';
+      const notes = document.getElementById('submit-student-notes')?.value || '';
+      const payload = buildSubmissionPayload(teacherEmail, studentName, notes);
+      const safeName = (payload.studentName || 'candidate').replace(/[^a-z0-9-_]+/gi, '-').toLowerCase();
+      const filename = `checkpoint-0096-${safeName}.pdf`;
+
+      const jsPDFCtor = window.jspdf && window.jspdf.jsPDF;
+      if (typeof jsPDFCtor !== 'function') {
+        showBanner('jsPDF is not available here. Opening print report instead.');
+        printExamReport();
+        return;
+      }
+
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = 'Saving PDF…';
+      }
+
+      try {
+        const doc = new jsPDFCtor({ unit: 'mm', format: 'a4', orientation: 'portrait' });
+        const pageW = doc.internal.pageSize.getWidth();
+        const pageH = doc.internal.pageSize.getHeight();
+        const margin = 12;
+        const contentW = pageW - margin * 2;
+        let y = margin;
+
+        const ensureSpace = (needed) => {
+          if (y + needed > pageH - margin) {
+            doc.addPage();
+            y = margin;
+          }
+        };
+
+        // Header
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(14);
+        doc.setTextColor(15, 23, 42);
+        doc.text('Cambridge Primary Checkpoint · Mathematics (0096)', margin, y);
+        y += 6;
+
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(9.5);
+        doc.setTextColor(71, 85, 105);
+        doc.text(
+          `Candidate: ${payload.studentName}   |   Submitted: ${payload.submittedAt}   |   Keywords: ${payload.keywordSummary}`,
+          margin,
+          y
+        );
+        y += 5;
+
+        if (payload.notes) {
+          const noteLines = doc.splitTextToSize(`Notes: ${payload.notes}`, contentW);
+          doc.text(noteLines, margin, y);
+          y += noteLines.length * 4.5 + 2;
+        }
+
+        doc.setDrawColor(79, 70, 229);
+        doc.setLineWidth(0.6);
+        doc.line(margin, y, pageW - margin, y);
+        y += 6;
+
+        for (const q of payload.questions) {
+          const ansText = q.answer ? q.answer : '—';
+          const ansLines = doc.splitTextToSize(`Typed answer: ${ansText}`, contentW - 6);
+          const hasCanvas = q.stylusStrokes > 0;
+          const imgH = hasCanvas ? 36 : 0;
+          const cardH = 8 + ansLines.length * 4.5 + (hasCanvas ? imgH + 4 : 2);
+
+          ensureSpace(cardH + 3);
+
+          doc.setDrawColor(203, 213, 225);
+          doc.setLineWidth(0.3);
+          doc.setFillColor(255, 255, 255);
+          doc.rect(margin, y, contentW, cardH, 'FD');
+
+          doc.setFont('helvetica', 'bold');
+          doc.setFontSize(9.5);
+          doc.setTextColor(15, 23, 42);
+          doc.text(`${q.paper} · Q${q.number}`, margin + 3, y + 5.5);
+
+          doc.setFont('helvetica', 'normal');
+          doc.setFontSize(8.5);
+          doc.setTextColor(100, 116, 139);
+          doc.text(`Stylus strokes: ${q.stylusStrokes}`, pageW - margin - 3, y + 5.5, { align: 'right' });
+
+          doc.setTextColor(30, 41, 59);
+          doc.setFontSize(9);
+          doc.text(ansLines, margin + 3, y + 10.5);
+
+          if (hasCanvas) {
+            const imgData = getStylusPdfDataUrl(q.id);
+            if (imgData) {
+              const imgY = y + 10.5 + ansLines.length * 4.5 + 1.5;
+              doc.addImage(imgData, 'PNG', margin + 3, imgY, contentW - 6, imgH);
+            }
+          }
+
+          y += cardH + 3;
+        }
+
+        doc.save(filename);
+        showBanner(`Saved PDF: ${filename}`);
+      } catch {
+        showBanner('Could not generate PDF directly. Opening print dialog instead.');
+        printExamReport();
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = 'Save as PDF';
+        }
       }
     }
 
@@ -1864,22 +2121,25 @@
             const currentScore = scores[q.id] !== undefined ? scores[q.id] : '';
             const previewUrl = strokeCount > 0 ? getStylusPreviewDataUrl(q.id) : '';
             const hasAnswer = studentAns !== '';
+            const numericScore = Number(currentScore);
+            const isCorrect = isAnswerMatchingMarkScheme(q, studentAns) || (Number.isFinite(numericScore) && numericScore >= q.marks);
+            const cardTone = isCorrect
+              ? 'border-emerald-300 dark:border-emerald-800/80 bg-emerald-50/70 dark:bg-emerald-950/30'
+              : 'border-rose-300 dark:border-rose-800/80 bg-rose-50/70 dark:bg-rose-950/30';
+            const badgeTone = isCorrect
+              ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/90 dark:text-emerald-300'
+              : 'bg-rose-100 text-rose-800 dark:bg-rose-950/90 dark:text-rose-300';
+            const badgeLabel = isCorrect ? 'Correct' : (hasAnswer ? 'Incorrect' : 'No answer');
             return `
-              <div class="rounded-xl border border-slate-200 dark:border-slate-800 p-3.5 bg-slate-50/70 dark:bg-slate-950/40 space-y-2">
+              <div class="rounded-xl border p-3.5 space-y-2 ${cardTone}">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                   <div class="flex items-center gap-2">
-                    <span class="text-xs font-bold">Q${q.num} <span class="font-normal text-slate-500">(${q.marks}m · ${strokeCount} strokes)</span></span>
-                    <span class="rounded-full px-2 py-0.5 text-[11px] font-semibold ${
-                      hasAnswer
-                        ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/80 dark:text-emerald-300'
-                        : strokeCount > 0
-                          ? 'bg-indigo-100 text-indigo-800 dark:bg-indigo-950/80 dark:text-indigo-300'
-                          : 'bg-slate-200 text-slate-600 dark:bg-slate-800 dark:text-slate-400'
-                    }">
-                      ${hasAnswer ? 'Answered' : strokeCount > 0 ? 'Stylus only' : 'No answer'}
+                    <span class="text-xs font-bold text-slate-800 dark:text-slate-100">Q${q.num} <span class="font-normal text-slate-500 dark:text-slate-400">(${q.marks}m · ${strokeCount} strokes)</span></span>
+                    <span class="rounded-full px-2 py-0.5 text-[11px] font-semibold ${badgeTone}">
+                      ${badgeLabel}
                     </span>
                   </div>
-                  <label class="flex items-center gap-1.5 text-xs font-semibold">
+                  <label class="flex items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200">
                     <span>Marks:</span>
                     <input
                       data-score="${q.id}"
@@ -1888,7 +2148,7 @@
                       max="${q.marks}"
                       step="0.5"
                       value="${escapeHtml(String(currentScore))}"
-                      class="w-16 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1 text-right font-mono"
+                      class="w-16 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1 text-right font-mono text-slate-900 dark:text-slate-100"
                     />
                   </label>
                 </div>
@@ -1902,7 +2162,7 @@
                     <img src="${previewUrl}" alt="Stylus working for Q${q.num}" class="w-full max-h-36 object-contain rounded" />
                   </div>
                 ` : ''}
-                <p data-latex="${escapeHtml(q.answerKey)}" class="text-xs text-emerald-700 dark:text-emerald-300">${renderLatexText(q.answerKey)}</p>
+                <p data-latex="${escapeHtml(q.answerKey)}" class="text-xs text-slate-600 dark:text-slate-300">${renderLatexText(q.answerKey)}</p>
               </div>
             `;
           }).join('')}
@@ -1910,13 +2170,13 @@
       `;
 
       const candidateSummary = `
-        <div class="lg:col-span-2 rounded-xl border border-indigo-200 dark:border-indigo-900/70 bg-indigo-50/60 dark:bg-indigo-950/30 px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="lg:col-span-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/60 px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs">
           <div>
-            <span class="font-semibold text-slate-700 dark:text-slate-200">Candidate:</span>
-            <span class="ml-1 font-bold text-slate-900 dark:text-white">${escapeHtml(candidateName || 'Not entered')}</span>
+            <span class="font-semibold text-slate-600 dark:text-slate-300">Candidate:</span>
+            <span class="ml-1 font-bold text-slate-900 dark:text-slate-100">${escapeHtml(candidateName || 'Not entered')}</span>
             ${candidateCentre ? `<span class="ml-2 text-slate-500 dark:text-slate-400">(${escapeHtml(candidateCentre)})</span>` : ''}
           </div>
-          <div class="flex flex-wrap items-center gap-3 font-semibold text-indigo-700 dark:text-indigo-300">
+          <div class="flex flex-wrap items-center gap-3 font-semibold text-slate-700 dark:text-slate-300">
             <span>Typed answers: ${answeredCount} / ${allItems.length}</span>
             <span>Stylus workings: ${drawnCount} / ${allItems.length}</span>
           </div>
@@ -2045,15 +2305,9 @@
     }
 
     function runAutoCheck() {
-      const saved = loadJSON(STORAGE_KEY, {});
-      const allItems = [...EXAM_DATA.paper1, ...EXAM_DATA.paper2];
-      let matched = 0;
-      allItems.forEach(q => {
-        const val = (saved[q.id] || '').toLowerCase();
-        if (!val) return;
-        if (q.accepted.some(token => val.includes(token.toLowerCase()))) matched++;
-      });
-      document.getElementById('auto-score-badge').textContent = `Keyword matches: ${matched} / ${allItems.length} questions`;
+      const res = autoAwardMatchingMarks(true);
+      renderMarkScheme();
+      showBanner(`Auto-checked and awarded full marks for ${res.matchedCount} matching questions.`);
     }
 
     document.addEventListener('DOMContentLoaded', () => {
@@ -2081,9 +2335,63 @@
         printBtn.addEventListener('click', printExamReport);
       }
 
+      const savePdfBtn = document.getElementById('btn-save-pdf');
+      if (savePdfBtn) {
+        savePdfBtn.addEventListener('click', saveAnswersAsPdf);
+      }
+
+      const clearAnswersBtn = document.getElementById('btn-clear-answers');
+      if (clearAnswersBtn) {
+        clearAnswersBtn.addEventListener('click', () => {
+          localStorage.removeItem(STORAGE_KEY);
+          localStorage.removeItem(CANVAS_KEY);
+          localStorage.removeItem(STATE_KEY);
+          localStorage.removeItem(SCORES_KEY);
+          Object.keys(canvasStrokes).forEach(k => delete canvasStrokes[k]);
+
+          document.querySelectorAll('[data-answer]').forEach(el => { el.value = ''; });
+          ['student-teacher-email', 'submit-student-name', 'submit-student-notes'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.value = '';
+          });
+
+          ['paper1', 'paper2'].forEach(key => {
+            const t = timers[key];
+            if (t.intervalId) {
+              clearInterval(t.intervalId);
+              t.intervalId = null;
+            }
+            t.remaining = DURATION_SECONDS;
+            t.running = false;
+            t.started = false;
+          });
+
+          renderQuestions('paper1-questions', EXAM_DATA.paper1);
+          renderQuestions('paper2-questions', EXAM_DATA.paper2);
+          renderAllLatex();
+          if (teacherUnlocked) renderMarkScheme();
+          updateTeacherTotals();
+          updateCompletionCounter();
+          syncLocksUI();
+          switchTab('paper1');
+          showBanner('All answers, stylus drawings, marks, and timers have been cleared.');
+        });
+      }
+
       const timerToggleBtn = document.getElementById('timer-toggle');
       if (timerToggleBtn) {
         timerToggleBtn.addEventListener('click', toggleTimer);
+      }
+
+      const teacherModeBtn = document.getElementById('btn-teacher-mode');
+      if (teacherModeBtn) {
+        teacherModeBtn.addEventListener('click', () => {
+          if (teacherUnlocked) {
+            switchTab('markscheme');
+          } else {
+            openPinModal();
+          }
+        });
       }
 
       document.getElementById('btn-pin-cancel').addEventListener('click', closePinModal);
@@ -2091,14 +2399,21 @@
         const entered = document.getElementById('pin-input').value.trim();
         if (entered === getTeacherPin()) {
           teacherUnlocked = true;
+          const autoRes = autoAwardMatchingMarks(false);
           closePinModal();
           syncLocksUI();
           switchTab('markscheme');
-          showBanner('Teacher Mode unlocked.');
+          showBanner(
+            autoRes.matchedCount > 0
+              ? `Teacher Mode unlocked. Auto-awarded full marks for ${autoRes.matchedCount} matching answers.`
+              : 'Teacher Mode unlocked.'
+          );
         } else {
           document.getElementById('pin-error').classList.remove('hidden');
         }
       });
+
+      document.getElementById('btn-calc-score').addEventListener('click', runAutoCheck);
 
       document.getElementById('btn-lock-teacher').addEventListener('click', () => {
         collectAndSaveTeacherMarks(false);
