@@ -178,11 +178,11 @@
           <button id="timer-toggle" type="button" class="rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-500 transition">
             Start
           </button>
-          <button id="timer-reset" type="button" class="rounded-xl border border-slate-300 dark:border-slate-700 px-3.5 py-2 text-sm font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 transition">
-            Reset
-          </button>
         </div>
       </div>
+      <p id="timer-warning" class="mt-2.5 text-xs font-medium text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/70 rounded-xl px-3 py-2">
+        Warning: once you press <strong>Start</strong>, the timer cannot be paused or reset. Make sure you are ready before starting.
+      </p>
       <div class="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
         <span id="lock-status">Paper 2 status: Locked until Paper 1 is submitted</span>
         <span id="completion-status">Filled fields: 0</span>
@@ -213,8 +213,13 @@
           </label>
         </div>
 
-        <div id="paper1-questions" class="mt-6 space-y-5"></div>
-        <div class="mt-6 pt-4 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3 no-print">
+        <div id="p1-prestart-card" class="mt-6 rounded-xl border border-dashed border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950/50 p-6 text-center space-y-2 no-print">
+          <p class="text-sm font-semibold text-slate-700 dark:text-slate-200">Questions are hidden until you start the timer.</p>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Press <strong>Start</strong> above when you are ready to begin Paper 1.</p>
+        </div>
+
+        <div id="paper1-questions" class="hidden mt-6 space-y-5"></div>
+        <div id="p1-submit-bar" class="hidden mt-6 pt-4 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3 no-print">
           <span id="p1-submitted-badge" class="text-xs font-medium text-slate-500 dark:text-slate-400">Status: Not submitted</span>
           <button
             id="btn-submit-p1"
@@ -256,7 +261,12 @@
         </div>
 
         <!-- Split workspace: questions stay visible on the left while calculator docks on the right -->
-        <div id="p2-workspace" class="mt-6 grid grid-cols-1 gap-6 items-start">
+        <div id="p2-prestart-card" class="mt-6 rounded-xl border border-dashed border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950/50 p-6 text-center space-y-2 no-print">
+          <p class="text-sm font-semibold text-slate-700 dark:text-slate-200">Questions are hidden until you start the timer.</p>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Press <strong>Start</strong> above when you are ready to begin Paper 2.</p>
+        </div>
+
+        <div id="p2-workspace" class="hidden mt-6 grid grid-cols-1 gap-6 items-start">
           <div id="p2-questions-column" class="min-w-0">
             <div id="paper2-questions" class="space-y-5"></div>
           </div>
@@ -333,7 +343,7 @@
           </aside>
         </div>
 
-        <div class="mt-6 pt-4 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3 no-print">
+        <div id="p2-submit-bar" class="hidden mt-6 pt-4 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3 no-print">
           <span id="p2-submitted-badge" class="text-xs font-medium text-slate-500 dark:text-slate-400">Status: Not submitted</span>
           <button
             id="btn-submit-p2"
@@ -345,7 +355,7 @@
         </div>
 
         <!-- End-of-Paper-2 automated submission to teacher -->
-        <div id="p2-submission-box" class="mt-6 rounded-2xl border border-emerald-200 dark:border-emerald-900/70 bg-emerald-50/60 dark:bg-emerald-950/30 p-4 sm:p-5 space-y-4 no-print">
+        <div id="p2-submission-box" class="hidden mt-6 rounded-2xl border border-emerald-200 dark:border-emerald-900/70 bg-emerald-50/60 dark:bg-emerald-950/30 p-4 sm:p-5 space-y-4 no-print">
           <div class="flex flex-wrap items-start justify-between gap-2">
             <div>
               <p class="text-xs font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">End-of-Exam Dispatch</p>
@@ -1128,8 +1138,8 @@
     const DURATION_SECONDS = 45 * 60;
 
     const timers = {
-      paper1: { remaining: DURATION_SECONDS, running: false, intervalId: null },
-      paper2: { remaining: DURATION_SECONDS, running: false, intervalId: null }
+      paper1: { remaining: DURATION_SECONDS, running: false, started: false, intervalId: null },
+      paper2: { remaining: DURATION_SECONDS, running: false, started: false, intervalId: null }
     };
 
     const canvasTools = {}; // per questionId: { mode: 'pen'|'eraser', penOnly: boolean, size: number }
@@ -1187,6 +1197,8 @@
       const lockStatus = document.getElementById('lock-status');
       const p1Badge = document.getElementById('p1-submitted-badge');
       const p2Badge = document.getElementById('p2-submitted-badge');
+      const p2SubmitBtn = document.getElementById('btn-submit-p2');
+      const p2SubmissionBox = document.getElementById('p2-submission-box');
       const teacherBtn = document.getElementById('btn-teacher-mode');
 
       if (p2Tab) {
@@ -1206,6 +1218,20 @@
       }
       if (p2Badge) {
         p2Badge.textContent = state.p2Submitted ? 'Status: Submitted' : 'Status: Not submitted';
+      }
+      if (p2SubmitBtn) {
+        if (state.p2Submitted) {
+          p2SubmitBtn.disabled = true;
+          p2SubmitBtn.textContent = 'Paper 2 Submitted';
+          p2SubmitBtn.className = 'rounded-xl bg-slate-400 dark:bg-slate-700 px-5 py-2.5 text-sm font-semibold text-white cursor-not-allowed opacity-80';
+        } else {
+          p2SubmitBtn.disabled = false;
+          p2SubmitBtn.textContent = 'Submit Paper 2';
+          p2SubmitBtn.className = 'rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-emerald-500 transition';
+        }
+      }
+      if (p2SubmissionBox) {
+        p2SubmissionBox.classList.toggle('hidden', !state.p2Submitted);
       }
       if (msTab) msTab.classList.toggle('hidden', !teacherUnlocked);
       if (teacherBtn) {
@@ -1361,6 +1387,7 @@
         showBanner('Please enter a valid teacher email address.');
         return;
       }
+      const sendBtn = document.getElementById('btn-send-to-teacher');
       const cfg = getDispatchConfig();
       const payload = buildSubmissionPayload(
         teacherEmail,
@@ -1372,17 +1399,28 @@
       const badgeEl = document.getElementById('p2-last-dispatch');
       const queue = loadJSON(SUBMISSIONS_QUEUE_KEY, []);
 
+      const readableSummary = payload.questions
+        .map(q => `${q.paper} Q${q.number}: ${q.answer || '—'} (stylus: ${q.stylusStrokes})`)
+        .join('\n');
+
+      if (sendBtn) {
+        sendBtn.disabled = true;
+        sendBtn.textContent = 'Sending…';
+      }
+      if (statusEl) statusEl.textContent = `Sending exam results to ${teacherEmail}…`;
+
       try {
         const res = await fetch(endpoint, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
           body: JSON.stringify({
             _subject: `Checkpoint 0096 Submission — ${payload.studentName}`,
+            _template: 'table',
             teacher_email: teacherEmail,
             student_name: payload.studentName,
             keyword_summary: payload.keywordSummary,
-            notes: payload.notes,
-            payload_json: JSON.stringify(payload)
+            notes: payload.notes || 'None',
+            answers: readableSummary
           })
         });
         const statusText = res.ok ? 'Sent automatically' : `Queued (HTTP ${res.status})`;
@@ -1391,16 +1429,69 @@
         renderSubmissionsQueue();
         if (badgeEl) badgeEl.textContent = statusText;
         if (statusEl) statusEl.textContent = res.ok
-          ? `Submission sent to ${teacherEmail} and recorded locally.`
-          : `Endpoint returned HTTP ${res.status}; saved to local queue for Teacher Mode.`;
+          ? `Submission sent to ${teacherEmail} and recorded locally. (First time using FormSubmit: check the teacher's inbox for the activation email, including Spam.)`
+          : `Endpoint returned HTTP ${res.status}; saved locally. Opening mail draft or use Download HTML Report.`;
         showBanner(statusEl ? statusEl.textContent : statusText);
       } catch {
         queue.unshift({ status: 'Queued offline', payload });
         saveJSON(SUBMISSIONS_QUEUE_KEY, queue.slice(0, 25));
         renderSubmissionsQueue();
         if (badgeEl) badgeEl.textContent = 'Queued offline';
-        if (statusEl) statusEl.textContent = 'Network request blocked or offline; saved to local queue. Use mailto: or report download as fallback.';
-        showBanner('Saved to local submission queue (offline or CORS blocked).');
+        const mailtoSubject = encodeURIComponent(`Checkpoint 0096 Submission — ${payload.studentName}`);
+        const mailtoBody = encodeURIComponent(
+          `Student: ${payload.studentName}\nSubmitted: ${payload.submittedAt}\nKeywords: ${payload.keywordSummary}\nNotes: ${payload.notes || 'None'}\n\n${readableSummary}`
+        );
+        if (statusEl) statusEl.textContent = 'Automatic send is blocked in this preview environment. Saved to local queue and opening your mail app as fallback.';
+        showBanner('Saved locally. Opening mail draft (or use Download HTML Report).');
+        try {
+          window.open(`mailto:${encodeURIComponent(teacherEmail)}?subject=${mailtoSubject}&body=${mailtoBody}`, '_blank');
+        } catch {
+          // Ignore popup blockers
+        }
+      } finally {
+        if (sendBtn) {
+          sendBtn.disabled = false;
+          sendBtn.textContent = 'Send Automatically to Teacher';
+        }
+      }
+    }
+
+    function printExamReport() {
+      // Build a standalone printable report so Print / PDF works even inside sandboxed iframes
+      const teacherEmail = document.getElementById('student-teacher-email')?.value.trim() || '';
+      const studentName = document.getElementById('submit-student-name')?.value || '';
+      const notes = document.getElementById('submit-student-notes')?.value || '';
+      const payload = buildSubmissionPayload(teacherEmail, studentName, notes);
+      const html = buildHtmlReport(payload).replace(
+        '</body>',
+        '<script>window.onload = function(){ window.focus(); window.print(); };<\\/script></body>'
+      );
+
+      let opened = false;
+      try {
+        const win = window.open('', '_blank', 'width=900,height=700');
+        if (win) {
+          win.document.open();
+          win.document.write(html);
+          win.document.close();
+          opened = true;
+        }
+      } catch {
+        opened = false;
+      }
+
+      if (!opened) {
+        try {
+          window.print();
+          opened = true;
+        } catch {
+          opened = false;
+        }
+      }
+
+      if (!opened) {
+        triggerDownload(`checkpoint-0096-${payload.studentName.replace(/\s+/g, '-').toLowerCase()}.html`, buildHtmlReport(payload), 'text/html');
+        showBanner('Print dialog is blocked here — downloaded an HTML report you can open and print to PDF.');
       }
     }
 
@@ -1692,12 +1783,32 @@
       const secs = String(t.remaining % 60).padStart(2, '0');
       const displayEl = document.getElementById('timer-display');
       const toggleEl = document.getElementById('timer-toggle');
+      const warningEl = document.getElementById('timer-warning');
       const badgeEl = document.getElementById('active-paper-badge');
       const titleEl = document.getElementById('active-paper-title');
       const ruleEl = document.getElementById('active-paper-rule');
 
       if (displayEl) displayEl.textContent = `${mins}:${secs}`;
-      if (toggleEl) toggleEl.textContent = t.running ? 'Pause' : 'Start';
+      if (toggleEl) {
+        if (t.remaining <= 0) {
+          toggleEl.textContent = "Time's Up";
+          toggleEl.disabled = true;
+          toggleEl.className = 'rounded-xl bg-rose-600 px-4 py-2 text-sm font-semibold text-white opacity-80 cursor-not-allowed';
+        } else if (t.started) {
+          toggleEl.textContent = 'Running…';
+          toggleEl.disabled = true;
+          toggleEl.className = 'rounded-xl bg-slate-400 dark:bg-slate-700 px-4 py-2 text-sm font-semibold text-white cursor-not-allowed';
+        } else {
+          toggleEl.textContent = 'Start';
+          toggleEl.disabled = false;
+          toggleEl.className = 'rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-500 transition';
+        }
+      }
+      if (warningEl) {
+        warningEl.innerHTML = t.started
+          ? 'Time is running — the timer <strong>cannot</strong> be paused or reset.'
+          : 'Warning: once you press <strong>Start</strong>, the timer cannot be paused or reset. Make sure you are ready before starting.';
+      }
       if (badgeEl) {
         badgeEl.textContent = key === 'paper2' ? 'PAPER 2 · CALCULATOR' : 'PAPER 1 · NON-CALCULATOR';
       }
@@ -1711,6 +1822,23 @@
           ? 'Calculators are permitted. Submit Paper 2 when finished.'
           : 'Calculators are not permitted. Submit Paper 1 to unlock Paper 2.';
       }
+
+      // Keep exam questions hidden until the student presses Start (teachers can always view)
+      const p1Visible = Boolean(timers.paper1.started || teacherUnlocked);
+      const p1Prestart = document.getElementById('p1-prestart-card');
+      const p1Questions = document.getElementById('paper1-questions');
+      const p1SubmitBar = document.getElementById('p1-submit-bar');
+      if (p1Prestart) p1Prestart.classList.toggle('hidden', p1Visible);
+      if (p1Questions) p1Questions.classList.toggle('hidden', !p1Visible);
+      if (p1SubmitBar) p1SubmitBar.classList.toggle('hidden', !p1Visible);
+
+      const p2Visible = Boolean(timers.paper2.started || teacherUnlocked);
+      const p2Prestart = document.getElementById('p2-prestart-card');
+      const p2Workspace = document.getElementById('p2-workspace');
+      const p2SubmitBar = document.getElementById('p2-submit-bar');
+      if (p2Prestart) p2Prestart.classList.toggle('hidden', p2Visible);
+      if (p2Workspace) p2Workspace.classList.toggle('hidden', !p2Visible);
+      if (p2SubmitBar) p2SubmitBar.classList.toggle('hidden', !p2Visible);
     }
 
     /**
@@ -1884,23 +2012,27 @@
     function toggleTimer() {
       const key = activeTab === 'paper2' ? 'paper2' : 'paper1';
       const t = timers[key];
-      if (t.running) {
-        clearInterval(t.intervalId);
-        t.running = false;
-      } else {
-        t.running = true;
-        t.intervalId = setInterval(() => {
-          if (t.remaining > 0) {
-            t.remaining--;
-            syncTimerUI();
-          } else {
-            clearInterval(t.intervalId);
-            t.running = false;
-            syncTimerUI();
-          }
-        }, 1000);
-      }
+      // One-way start: once started, the timer cannot be paused or reset.
+      if (t.started || t.running || t.remaining <= 0) return;
+
+      t.started = true;
+      t.running = true;
+      t.intervalId = setInterval(() => {
+        if (t.remaining > 0) {
+          t.remaining--;
+          syncTimerUI();
+        } else {
+          clearInterval(t.intervalId);
+          t.intervalId = null;
+          t.running = false;
+          syncTimerUI();
+          showBanner(`Time is up for ${key === 'paper2' ? 'Paper 2' : 'Paper 1'}.`);
+        }
+      }, 1000);
       syncTimerUI();
+      // Redraw stylus canvases after the questions container becomes visible
+      const items = key === 'paper2' ? EXAM_DATA.paper2 : EXAM_DATA.paper1;
+      items.forEach(q => redrawCanvas(q.id));
     }
 
     function resetTimer() {
@@ -1944,17 +2076,15 @@
         showBanner(next === 'dark' ? 'Dark mode enabled.' : 'Light mode enabled.');
       });
 
-      document.querySelectorAll('.tab-btn').forEach(btn => {
-        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
-      });
+      const printBtn = document.getElementById('btn-print');
+      if (printBtn) {
+        printBtn.addEventListener('click', printExamReport);
+      }
 
-      document.getElementById('btn-teacher-mode').addEventListener('click', () => {
-        if (teacherUnlocked) {
-          switchTab('markscheme');
-        } else {
-          openPinModal();
-        }
-      });
+      const timerToggleBtn = document.getElementById('timer-toggle');
+      if (timerToggleBtn) {
+        timerToggleBtn.addEventListener('click', toggleTimer);
+      }
 
       document.getElementById('btn-pin-cancel').addEventListener('click', closePinModal);
       document.getElementById('btn-pin-submit').addEventListener('click', () => {
@@ -2193,10 +2323,27 @@
 
       document.getElementById('btn-submit-p2').addEventListener('click', () => {
         const state = getExamState();
+        if (state.p2Submitted) return;
+
         state.p2Submitted = true;
         setExamState(state);
-        document.getElementById('student-teacher-email').focus();
-        showBanner('Paper 2 marked as submitted. Enter the teacher email below to send automatically.');
+
+        // Stop Paper 2 timer once submitted
+        if (timers.paper2.intervalId) {
+          clearInterval(timers.paper2.intervalId);
+          timers.paper2.intervalId = null;
+        }
+        timers.paper2.running = false;
+
+        syncLocksUI();
+        syncTimerUI();
+
+        const emailInput = document.getElementById('student-teacher-email');
+        if (emailInput) {
+          emailInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          emailInput.focus();
+        }
+        showBanner('Paper 2 submitted. Enter the teacher email below and press Send Automatically to Teacher.');
       });
 
       document.getElementById('btn-send-to-teacher').addEventListener('click', sendExamAutomatically);
